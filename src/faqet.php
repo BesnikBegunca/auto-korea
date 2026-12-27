@@ -59,6 +59,12 @@ function faqja_veturat(): void
         [$l, $n] = veturat(['marka' => $f['marka'], 'karburanti' => $f['karburanti'], 'viti' => $f['viti'], 'km' => $f['km'], 'cmimi' => $f['cmimi']], $faqja, 30);
         $r = ['veturat' => $l, 'sa' => $n, 'sakte' => true, 'faqet' => max(1, (int) ceil($n / 30))];
     } elseif (!$r['veturat'] && $faqja === 1) [$d['afer'], $d['hequr']] = te_afertat($f);
+    // Pa filtra: së pari të zgjedhurat tona, pastaj krejt të tjerat
+    if (!array_filter($f) && $faqja === 1 && !$d['rezerve']) {
+        [$z] = veturat([], 1, 24);
+        $kemi = array_column($z, 'encar_id');
+        $r['veturat'] = [...$z, ...array_filter($r['veturat'], fn($v) => !in_array($v['encar_id'], $kemi))];
+    }
     pamja('veturat', $d + ['veturat' => $r['veturat'], 'n' => $r['sa'], 'sakte' => $r['sakte'], 'faqet' => $r['faqet']]);
 }
 

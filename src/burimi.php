@@ -32,7 +32,7 @@ function burimi_merr(string $rruga): array
 {
     $c = curl_init(BURIMI . $rruga);
     curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3, CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS,
-        CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_TIMEOUT => 15, CURLOPT_ENCODING => '', CURLOPT_USERAGENT => 'AutoKorea-Propozim/1.0']);
+        CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_TIMEOUT => 25, CURLOPT_ENCODING => '', CURLOPT_USERAGENT => 'AutoKorea-Propozim/1.0']);
     $b = curl_exec($c);
     $k = (int) curl_getinfo($c, CURLINFO_RESPONSE_CODE);
     if ($b === false || $k !== 200) error_log("burimi: $rruga HTTP $k " . curl_error($c));
@@ -81,7 +81,7 @@ function live_kerko(array $f, int $faqja = 1): ?array
     $rr = '/search?' . http_build_query($p);
     $d = dosja_te_dhenave() . '/burimi';
     if (!is_dir($d)) @mkdir($d, 0770, true);
-    $s = "$d/" . md5($rr) . '.json';
+    $s = "$d/" . md5('v2' . $rr) . '.json';
     $r = is_file($s) ? json_decode((string) file_get_contents($s), true) : null;
     if (!$r || time() - filemtime($s) > BURIMI_KERKIMI_SEK) {
         if (kufizo('burimi', 200, 3600)) {
@@ -100,7 +100,7 @@ function live_lexo_kerkimin(string $html, int $faqja): ?array
 {
     if (!str_contains($html, 'name="from_year"')) return null;
     $x = dom($html);
-    $l = [];
+    $l = $pare = [];
     foreach ($x->query('//a[starts-with(@href,"car.php?id=") or starts-with(@href,"/car?id=") or starts-with(@href,"car?id=")]') as $a) {
         $id = shifrat($a->getAttribute('href'));
         $emri = pastro($x->evaluate('string(.//h3)', $a));
@@ -109,13 +109,22 @@ function live_lexo_kerkimin(string $html, int $faqja): ?array
         preg_match('/([\d.,]+)\s*€/u', $a->textContent, $c);
         preg_match('~/(\d+)_(\d{3})\.jpg~', $x->evaluate('string(.//img/@src)', $a), $fo);
         $para = isset($fo[2]) ? (int) $fo[2] : 0;
-        $l[$id] = ['encar_id' => $id, 'foto_id' => isset($fo[1]) && (int) $fo[1] !== $id ? (int) $fo[1] : null, 'marka' => marka_nga_emri($emri), 'emri' => $emri, 'viti' => shifrat($vl('Viti')), 'km' => shifrat($vl('Kilometra')),
+        // E njëjta veturë shpesh ka dy shpallje me të njëjtat foto
+        $kyc = isset($fo[1]) ? (int) $fo[1] : $id;
+        if (isset($pare[$kyc]) || str_starts_with($emri, 'Others')) continue;
+        $pare[$kyc] = true;
+        $l[$id] = ['encar_id' => $id, 'foto_id' => isset($fo[1]) && (int) $fo[1] !== $id ? (int) $fo[1] : null, 'marka' => marka_nga_emri($emri), 'emri' => emri_i_paster($emri), 'viti' => shifrat($vl('Viti')), 'km' => shifrat($vl('Kilometra')),
             'karburanti' => karburanti_shqip($vl('Karburanti')), 'cmimi_burimi' => shifrat($c[1] ?? ''), 'fotot' => $para ? array_values(array_unique([$para, 1, 2, 3, 4, 5, 6])) : []];
     }
     preg_match_all('/[?&;]page=(\d+)/', $html, $m);
     $faqet = max([$l ? $faqja : 1, ...array_map('intval', $m[1])]);
     $n = count($l);
     return ['veturat' => array_values($l), 'faqet' => $faqet, 'sakte' => $faqet === 1, 'sa' => $faqet === 1 ? $n : ($faqet - 1) * BURIMI_PER_FAQE];
+}
+
+function emri_i_paster(string $e): string
+{
+    return strtr($e, ['Renault-KoreaSamsung' => 'Renault Samsung', 'Citroen-ds' => 'Citroën', 'Aston-Martin' => 'Aston Martin', 'Plue' => 'Plus', 'Canival' => 'Carnival', 'AVANTE' => 'Avante', 'Kia morning' => 'Kia Morning', 'Kia pride' => 'Kia Pride', 'Kia RAY' => 'Kia Ray', ' Others ' => ' ']);
 }
 
 function marka_nga_emri(string $e): string
@@ -185,7 +194,7 @@ function live_lexo_veturen(string $html, int $encar): ?array
     $fo = []; $fid = null;
     foreach ($x->query('//main//img/@src') as $s) if (preg_match('~/(\d+)_(\d{3})\.jpg~', $s->nodeValue, $m)) { $fid ??= (int) $m[1]; if ((int) $m[1] === $fid) $fo[] = (int) $m[2]; }
     $reg = $rr['Regjistrimi i pare'] ?? '';
-    return ['encar_id' => $encar, 'foto_id' => $fid && $fid !== $encar ? $fid : null, 'marka' => marka_nga_emri($emri), 'emri' => mb_substr($emri, 0, 120), 'viti' => shifrat($nen('Regjistrimi i pare')) ?: (int) substr($reg, -4),
+    return ['encar_id' => $encar, 'foto_id' => $fid && $fid !== $encar ? $fid : null, 'marka' => marka_nga_emri($emri), 'emri' => mb_substr(emri_i_paster($emri), 0, 120), 'viti' => shifrat($nen('Regjistrimi i pare')) ?: (int) substr($reg, -4),
         'km' => shifrat($nen('Kilometrat')), 'karburanti' => karburanti_shqip($nen('Karburanti')), 'marshi' => ['Automatic' => 'Automatik'][$rr['Marshi'] ?? ''] ?? ($rr['Marshi'] ?? ''),
         'motori' => shifrat($rr['Motorri'] ?? '') ?: null, 'uleset' => shifrat($rr['Ulese'] ?? '') ?: null, 'ngjyra' => ($rr['Ngjyra'] ?? '') === 'Pearl' ? 'Perlë' : ($rr['Ngjyra'] ?? ''),
         'regjistrimi' => preg_match('~^\d{2}/\d{2}/\d{4}$~', $reg) ? strtr($reg, '/', '.') : '', 'cmimi_burimi' => shifrat($para), 'dogana' => shifrat($dog) ?: null, 'opsionet' => array_values(array_unique($op)), 'fotot' => array_values(array_unique($fo))];

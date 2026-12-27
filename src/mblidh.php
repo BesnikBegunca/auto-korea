@@ -8,6 +8,8 @@ require __DIR__ . '/raporti-encar.php';
 require __DIR__ . '/ndihma.php';
 require __DIR__ . '/burimi.php';
 
+live_kerko(['marka' => '', 'modeli' => '', 'karburanti' => '', 'motori' => '', 'viti' => '', 'viti_deri' => '', 'km_nga' => '', 'km' => '', 'cmimi_nga' => '', 'cmimi' => '']); // e para është e ngadaltë
+
 // Veturat e ballinës: çmimi dhe gjendja nga burimi
 foreach (pyet("SELECT encar_id FROM veturat WHERE ballina=1 AND dore=0 AND encar_id IS NOT NULL LIMIT 12")->fetchAll() as $v) { live_vetura((int) $v['encar_id']); sleep(2); }
 
