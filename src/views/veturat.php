@@ -5,7 +5,7 @@
 <a href="<?= h(me_parametra('/veturat', ['marka' => '', 'modeli' => ''] + $f)) ?>"<?= $f['marka'] === '' ? ' aria-current="true"' : '' ?>>Të gjitha</a>
 <?php foreach (array_keys(modelet()) as $m): ?><a href="<?= h(me_parametra('/veturat', ['marka' => $m, 'modeli' => ''] + $f)) ?>"<?= $f['marka'] === $m ? ' aria-current="true"' : '' ?>><?= h(emri_bukur($m)) ?></a><?php endforeach ?>
 </nav>
-<div class="mes shiriti-r"><strong><?= $n === 1 ? '1 veturë' : ($sakte ? '' : 'Mbi ') . numri($n) . ' vetura' ?></strong><button type="button" class="btn-b" data-filtrat aria-expanded="false" aria-controls="filtrat"><?= ikona('filtra', 18) ?>Filtrat<?= $aktive ? " ($aktive)" : '' ?></button></div>
+<div class="mes shiriti-r"><strong><?= $n === 1 ? '1 veturë' : ($sakte ? numri($n) . ' vetura' : 'Mbi ' . numri($n) . ' shpallje') ?></strong><button type="button" class="btn-b" data-filtrat aria-expanded="false" aria-controls="filtrat"><?= ikona('filtra', 18) ?>Filtrat<?= $aktive ? " ($aktive)" : '' ?></button></div>
 </div>
 <form id="filtrat" class="mes filtrat" action="/veturat" method="get" data-auto data-kerkimi>
 <?php $plote = true; require __DIR__ . '/_filtrat.php' ?>
