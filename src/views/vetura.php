@@ -48,7 +48,7 @@ $shitur = $v['statusi'] === 'shitur';
 </dl>
 </section>
 
-<?php if ($v['encar_id']): ?>
+<?php if (id_raporti($v)): ?>
 <div data-raporti="<?= $v['id'] ?>" data-rifresko="<?= $rifresko ? 1 : 0 ?>">
 <?php if ($raporti): require __DIR__ . '/_raporti.php'; else: ?>
 <section class="rap-pr" id="raporti"><h2>Raporti i veturës</h2><div class="kutia"><p data-ngarko>Po e marrim raportin nga Korea…</p><div data-pa-raport hidden><p>Raporti i kësaj veture nuk është i gatshëm tani. Jua dërgojmë në WhatsApp.</p><a class="btn" href="<?= h(wa('Përshëndetje, dua raportin për ' . $v['emri'] . ': ' . adresa_baze() . lidhja($v))) ?>">Kërko raportin</a></div></div></section>

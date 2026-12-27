@@ -25,7 +25,7 @@ function faqja_vetura(int $id): void
     $v = vetura($id);
     if (!$v || $v['statusi'] === 'fshehur') gabim(404, 'Kjo veturë nuk është më', 'Shikoni veturat e tjera në Kore.');
     if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) !== lidhja($v)) shko(lidhja($v));
-    [$r, $rifresko] = raporti_ruajtur($v['encar_id'] ? (int) $v['encar_id'] : null);
+    [$r, $rifresko] = raporti_ruajtur(id_raporti($v) ?: null);
     pamja('vetura', ['titulli' => $v['emri'] . ' ' . $v['viti'], 'v' => $v, 'raporti' => $r, 'rifresko' => $rifresko, 'og' => $v['fotot'] ? foto_url($v, $v['fotot'][0]) : null]);
 }
 
@@ -33,9 +33,9 @@ function faqja_vetura(int $id): void
 function faqja_raporti(int $id): never
 {
     $v = vetura($id);
-    if (!$v || !$v['encar_id'] || $v['statusi'] === 'fshehur') json(['ok' => false], 404);
-    [$r, $rifresko] = raporti_ruajtur((int) $v['encar_id']);
-    if ($rifresko && kufizo('raporti', 40, 3600)) $r = encar_raporti((int) $v['encar_id']);
+    if (!$v || !id_raporti($v) || $v['statusi'] === 'fshehur') json(['ok' => false], 404);
+    [$r, $rifresko] = raporti_ruajtur(id_raporti($v));
+    if ($rifresko && kufizo('raporti', 40, 3600)) $r = encar_raporti(id_raporti($v));
     if (!$r) json(['ok' => false]);
     pyet('UPDATE veturat SET aksident=? WHERE id=?', [(int) $r['aksident'], $id]);
     ob_start();

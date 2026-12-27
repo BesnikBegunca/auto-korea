@@ -7,4 +7,6 @@ a2dismod -q -f mpm_event mpm_worker 2>/dev/null || true
 a2enmod -q mpm_prefork
 mkdir -p "$DATA_DIR"
 chown -R www-data:www-data "$DATA_DIR"
+# Raportet që mungojnë merren një nga një, në prapavijë
+(sleep 20; su -s /bin/sh www-data -c 'php /var/www/src/mblidh.php') &
 exec apache2-foreground

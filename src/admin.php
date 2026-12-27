@@ -181,7 +181,7 @@ function cmimet_shenja(array $l): string { return hash('sha256', json_encode(arr
 
 function admin_vetura(?int $id, bool $post): void
 {
-    $v = $id ? vetura($id) : ['id' => null, 'encar_id' => null, 'marka' => '', 'emri' => '', 'viti' => (int) date('Y') - 5, 'km' => 0, 'karburanti' => 'Dizel', 'marshi' => 'Automatik', 'motori' => null, 'uleset' => 5, 'ngjyra' => '', 'regjistrimi' => '', 'cmimi' => 0, 'dogana' => null, 'statusi' => 'aktive', 'ballina' => 0, 'opsionet' => [], 'fotot' => []];
+    $v = $id ? vetura($id) : ['id' => null, 'encar_id' => null, 'foto_id' => null, 'marka' => '', 'emri' => '', 'viti' => (int) date('Y') - 5, 'km' => 0, 'karburanti' => 'Dizel', 'marshi' => 'Automatik', 'motori' => null, 'uleset' => 5, 'ngjyra' => '', 'regjistrimi' => '', 'cmimi' => 0, 'dogana' => null, 'statusi' => 'aktive', 'ballina' => 0, 'opsionet' => [], 'fotot' => []];
     if (!$v) gabim(404, 'Vetura nuk u gjet', '');
     $g = [];
     if ($post) {
@@ -189,7 +189,7 @@ function admin_vetura(?int $id, bool $post): void
         $vj = $v;
         $v = ['marka' => $t('marka', 40), 'emri' => $t('emri', 120), 'viti' => (int) $t('viti'), 'km' => numer_ose_null($t('km')) ?? 0,
             'karburanti' => in_array($t('karburanti'), KARBURANTET, true) ? $t('karburanti') : '', 'marshi' => $t('marshi', 20), 'motori' => numer_ose_null($t('motori')),
-            'uleset' => numer_ose_null($t('uleset')), 'ngjyra' => $t('ngjyra', 30), 'regjistrimi' => $t('regjistrimi', 10), 'encar_id' => numer_ose_null_gjate($t('encar_id')),
+            'uleset' => numer_ose_null($t('uleset')), 'ngjyra' => $t('ngjyra', 30), 'regjistrimi' => $t('regjistrimi', 10), 'encar_id' => numer_ose_null_gjate($t('encar_id', 400)), 'foto_id' => numer_ose_null_gjate($t('foto_id', 400)),
             'cmimi' => numer_ose_null($t('cmimi')) ?? 0, 'dogana' => numer_ose_null($t('dogana')), 'statusi' => isset(STATUSET[$t('statusi')]) ? $t('statusi') : 'aktive',
             'ballina' => isset($_POST['ballina']) ? 1 : 0,
             'opsionet' => array_values(array_intersect(array_merge(...array_values(OPSIONET)), (array) ($_POST['opsionet'] ?? []))),
@@ -201,14 +201,14 @@ function admin_vetura(?int $id, bool $post): void
         if ($v['regjistrimi'] !== '' && !preg_match('/^\d{2}\.\d{2}\.\d{4}$/', $v['regjistrimi'])) $g['regjistrimi'] = 'Shkruajeni si 31.12.2020.';
         if ($v['encar_id'] && pyet('SELECT 1 FROM veturat WHERE encar_id=? AND id IS NOT ?', [$v['encar_id'], $id])->fetchColumn()) $g['encar_id'] = 'Kjo veturë është shtuar tashmë.';
         if (!$g) {
-            $a = [$v['encar_id'], $v['marka'], $v['emri'], $v['viti'], $v['km'], $v['karburanti'], $v['marshi'], $v['motori'], $v['uleset'], $v['ngjyra'], $v['regjistrimi'], $v['statusi'], $v['ballina'], json_encode($v['opsionet'], JSON_UNESCAPED_UNICODE), json_encode($v['fotot'])];
+            $a = [$v['foto_id'], $v['encar_id'], $v['marka'], $v['emri'], $v['viti'], $v['km'], $v['karburanti'], $v['marshi'], $v['motori'], $v['uleset'], $v['ngjyra'], $v['regjistrimi'], $v['statusi'], $v['ballina'], json_encode($v['opsionet'], JSON_UNESCAPED_UNICODE), json_encode($v['fotot'])];
             db()->beginTransaction();
             if ($id) {
-                pyet('UPDATE veturat SET encar_id=?,marka=?,emri=?,viti=?,km=?,karburanti=?,marshi=?,motori=?,uleset=?,ngjyra=?,regjistrimi=?,statusi=?,ballina=?,opsionet=?,fotot=?,ndryshuar=CURRENT_TIMESTAMP WHERE id=?', [...$a, $id]);
-                if ((int) $vj['encar_id'] !== (int) $v['encar_id']) pyet('UPDATE veturat SET aksident=NULL WHERE id=?', [$id]);
+                pyet('UPDATE veturat SET foto_id=?,encar_id=?,marka=?,emri=?,viti=?,km=?,karburanti=?,marshi=?,motori=?,uleset=?,ngjyra=?,regjistrimi=?,statusi=?,ballina=?,opsionet=?,fotot=?,ndryshuar=CURRENT_TIMESTAMP WHERE id=?', [...$a, $id]);
+                if (id_raporti($vj) !== id_raporti($v)) pyet('UPDATE veturat SET aksident=NULL WHERE id=?', [$id]);
                 ndrysho_cmimin($id, $v['cmimi'], $v['dogana']);
             } else {
-                pyet('INSERT INTO veturat (encar_id,marka,emri,viti,km,karburanti,marshi,motori,uleset,ngjyra,regjistrimi,statusi,ballina,opsionet,fotot,cmimi,dogana) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [...$a, $v['cmimi'], $v['dogana']]);
+                pyet('INSERT INTO veturat (foto_id,encar_id,marka,emri,viti,km,karburanti,marshi,motori,uleset,ngjyra,regjistrimi,statusi,ballina,opsionet,fotot,cmimi,dogana) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [...$a, $v['cmimi'], $v['dogana']]);
                 $id = (int) db()->lastInsertId();
             }
             db()->commit();

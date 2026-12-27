@@ -7,7 +7,7 @@
 <label class="fusha"><span>Statusi</span><select name="statusi"><?php foreach (STATUSET as $k => $e): ?><option value="<?= $k ?>"<?= $v['statusi'] === $k ? ' selected' : '' ?>><?= $e ?></option><?php endforeach ?></select></label></div>
 <label class="po"><input type="checkbox" name="ballina" value="1"<?= $v['ballina'] ? ' checked' : '' ?>><span>Shfaqe të parën në ballinë</span></label></section>
 <section class="kutia"><h2>Fotot</h2>
-<?php $fu('encar_id', 'ID ose lidhja e Encar-it', 'inputmode="url" data-encar', 'Me ID merren fotot dhe raporti teknik në shqip.') ?>
+<?php $fu('encar_id', 'ID ose lidhja e Encar-it', 'inputmode="url" data-encar', 'Me ID merren fotot dhe raporti teknik në shqip.'); $fu('foto_id', 'Numri i fotove, vetëm kur është tjetër', 'inputmode="url"', 'Nëse fotot nuk dalin me ID-në e shpalljes, ngjitni këtu lidhjen e një fotoje nga Encar.') ?>
 <p class="veprimet"><button type="button" class="btn-v" data-merr>Merr fotot nga Encar</button><label class="btn-v ngarko">Ngarko foto<input type="file" accept="image/jpeg,image/png,image/webp" multiple data-ngarko></label><span class="zbeht" data-gjendja role="status"></span></p>
 <div class="ad-fo" data-fotot></div><input type="hidden" name="fotot" value="<?= h(json_encode($v['fotot'])) ?>"></section>
 <section class="kutia"><h2>Të dhënat</h2><div class="rr3">

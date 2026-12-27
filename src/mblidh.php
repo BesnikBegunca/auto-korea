@@ -1,0 +1,25 @@
+<?php
+/** Merr nga Encar raportet që mungojnë ose janë vjetruar, ngadalë dhe një nga një. */
+if (PHP_SAPI !== 'cli') exit;
+mb_internal_encoding('UTF-8');
+require __DIR__ . '/baza.php';
+putenv('ENCAR_CACHE=' . dosja_te_dhenave() . '/raportet');
+require __DIR__ . '/raporti-encar.php';
+require __DIR__ . '/ndihma.php';
+
+$ok = $pa = $radhazi = 0;
+foreach (pyet("SELECT * FROM veturat WHERE statusi IN ('aktive','rezervuar') ORDER BY ballina DESC, id")->fetchAll() as $v) {
+    $e = id_raporti($v);
+    if (!$e) continue;
+    [$r, $rifresko] = raporti_ruajtur($e);
+    if ($rifresko) {
+        $r = encar_raporti($e);
+        // Nëse Encar refuzon disa herë radhazi, ndalemi
+        $radhazi = $r ? 0 : $radhazi + 1;
+        $r ? $ok++ : $pa++;
+        if ($radhazi >= 5) break;
+        sleep(5);
+    }
+    if ($r) pyet('UPDATE veturat SET aksident=? WHERE id=?', [(int) $r['aksident'], $v['id']]);
+}
+error_log("mblidh: $ok raporte të marra, $pa pa raport");

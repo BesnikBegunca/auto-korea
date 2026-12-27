@@ -43,7 +43,7 @@
   var vf = $('form[data-vetura-forma]');
   if (vf) {
     var fu = vf.elements.fotot, en = vf.elements.encar_id, vend = $('[data-fotot]', vf), gje = $('[data-gjendja]', vf), l = JSON.parse(fu.value || '[]'), prek = false;
-    var eid = function () { var m = en.value.match(/\d{7,9}/); return m ? m[0] : ''; };
+    var eid = function () { var m = (vf.elements.foto_id.value + ' ' + en.value).match(/\d{7,9}/); return m ? m[0] : ''; };
     var url = function (f) {
       if (typeof f === 'string') return f;
       var e = eid(), p = e.slice(0, 4), n = +p.slice(-1) || 10;

@@ -25,8 +25,25 @@ function db(): PDO
     ]);
     $p->exec('PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000');
     if (!$p->query("SELECT 1 FROM sqlite_master WHERE name='veturat'")->fetchColumn()) krijo_bazen($p);
+    if ((int) $p->query('PRAGMA user_version')->fetchColumn() < 1) shto_foto_id($p);
     return $p;
 }
+
+/** Disa vetura i kanë fotot dhe raportin te Encar me numër tjetër nga ai i shpalljes. */
+function shto_foto_id(PDO $p): void
+{
+    $p->exec('BEGIN IMMEDIATE');
+    if ((int) $p->query('PRAGMA user_version')->fetchColumn() < 1) {
+        $p->exec('ALTER TABLE veturat ADD COLUMN foto_id INTEGER');
+        $q = $p->prepare('UPDATE veturat SET foto_id=? WHERE encar_id=?');
+        foreach (json_decode((string) @file_get_contents(__DIR__ . '/seed/veturat.json'), true) ?: [] as $v) if (!empty($v['foto_id'])) $q->execute([$v['foto_id'], $v['encar_id']]);
+        $p->exec('PRAGMA user_version=1');
+    }
+    $p->exec('COMMIT');
+}
+
+/** Numri me të cilin merren fotot dhe raporti. */
+function id_raporti(array $v): int { return (int) (($v['foto_id'] ?? 0) ?: $v['encar_id']); }
 
 function krijo_bazen(PDO $p): void
 {
@@ -59,6 +76,7 @@ function krijo_bazen(PDO $p): void
         foreach (json_decode(file_get_contents($f), true) as $v) {
             $v['opsionet'] = json_encode($v['opsionet'], JSON_UNESCAPED_UNICODE);
             $v['fotot'] = json_encode($v['fotot']);
+            unset($v['foto_id']); // e plotëson shto_foto_id
             $q->execute($v);
         }
         foreach (glob(__DIR__ . '/seed/raportet/*.json') as $r) copy($r, dosja_te_dhenave() . '/raportet/' . basename($r));
@@ -108,7 +126,7 @@ function zgjero(array $v): array
 function foto_url(array $v, int|string $f, int $gjeresia = 1200): string
 {
     if (is_string($f)) return $f;
-    $e = (string) $v['encar_id'];
+    $e = (string) id_raporti($v);
     $p4 = substr($e, 0, 4);
     $nn = str_pad((string) ((int) substr($p4, -1) ?: 10), 2, '0', STR_PAD_LEFT);
     $l = (int) round($gjeresia * 0.6);
