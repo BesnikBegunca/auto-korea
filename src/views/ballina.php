@@ -7,12 +7,10 @@
 <img class="hero-f" src="/assets/hero.jpg" width="1200" height="720" alt="Porsche Macan GTS e bardhë" fetchpriority="high">
 </div>
 <div class="mes">
-<form class="kerkimi" action="/veturat" method="get">
-<label class="zgj"><span>Marka</span><select name="marka"><option value="">Të gjitha</option><?php foreach ($markat as $m => $n): ?><option><?= h($m) ?></option><?php endforeach ?></select></label>
-<label class="zgj"><span>Karburanti</span><select name="karburanti"><option value="">Të gjitha</option><?php foreach (KARBURANTET as $k): ?><option><?= $k ?></option><?php endforeach ?></select></label>
-<label class="zgj"><span>Viti nga</span><select name="viti"><option value="">Çdo vit</option><?php for ($y = (int) date('Y'); $y >= 2015; $y--): ?><option><?= $y ?></option><?php endfor ?></select></label>
-<label class="zgj"><span>Kilometra deri</span><select name="km"><option value="">Pa limit</option><?php foreach ([50000, 75000, 100000, 150000, 200000] as $k): ?><option value="<?= $k ?>"><?= numri($k) ?> km</option><?php endforeach ?></select></label>
-<button class="btn i-madh" type="submit"><?= ikona('kerko', 20) ?>Kërko</button>
+<form class="kerkimi" data-kerkimi action="/veturat" method="get">
+<label class="zgj"><span>Marka</span><select name="marka"><option value="">Të gjitha</option><?php foreach ($markat as $m => $n): ?><option value="<?= h($m) ?>"><?= h($m) ?></option><?php endforeach ?></select></label>
+<?php $f = []; require __DIR__ . '/_filtrat.php' ?>
+<button class="btn i-madh" type="submit"><?= ikona('kerko', 20) ?><span data-sa>Kërko</span></button>
 </form>
 </div>
 </section>

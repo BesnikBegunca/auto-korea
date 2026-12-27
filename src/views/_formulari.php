@@ -8,7 +8,7 @@
 <?php if (!empty($v)): ?>
 <fieldset class="zgjedhje"><legend>Për çfarë?</legend><label><input type="radio" name="lloji" value="interes" checked><span>Jam i interesuar</span></label><label><input type="radio" name="lloji" value="financim"><span>Dua financim</span></label></fieldset>
 <?php else: ?><input type="hidden" name="lloji" value="kerkim"><?php endif ?>
-<label class="fusha"><span><?= empty($v) ? 'Çfarë veture kërkoni?' : 'Mesazhi (nëse doni)' ?></span><textarea name="mesazhi" rows="3" maxlength="1000"<?= empty($v) ? ' required placeholder="P.sh. BMW X3 dizel, nga 2019, deri 20.000 €"' : '' ?>></textarea></label>
+<label class="fusha"><span><?= empty($v) ? 'Çfarë veture kërkoni?' : 'Mesazhi (nëse doni)' ?></span><textarea name="mesazhi" rows="3" maxlength="1000"<?= empty($v) ? ' required placeholder="P.sh. BMW X3 dizel, nga 2019, deri 20.000 €"' : '' ?>><?= h($mesazhi ?? '') ?></textarea></label>
 <p class="gabimi" role="alert" hidden></p>
 <button class="btn i-madh" type="submit">Dërgo kërkesën</button>
 <p class="imtesi">E përdorim numrin vetëm për t'ju kontaktuar për këtë kërkesë. <a href="/privatesia">Privatësia</a></p>

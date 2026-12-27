@@ -144,7 +144,8 @@ function filtri_sql(array $f, array &$a, bool $admin = false): string
     if ((int) ($f['km'] ?? 0)) { $w[] = 'km<=?'; $a[] = (int) $f['km']; }
     if ((int) ($f['cmimi'] ?? 0)) { $w[] = 'cmimi<=?'; $a[] = (int) $f['cmimi']; }
     if (trim($f['q'] ?? '') !== '') {
-        foreach (preg_split('/\s+/', trim($f['q'])) as $fj) { $w[] = "(emri LIKE ? ESCAPE '\\' OR CAST(encar_id AS TEXT) LIKE ? ESCAPE '\\')"; $x = '%' . addcslashes($fj, '%_\\') . '%'; array_push($a, $x, $x); }
+        $fjalet = preg_split('/\s+/', strtr(mb_strtolower(trim($f['q'])), ['vw' => 'volkswagen', 'mercedez' => 'mercedes', 'seria' => 'series', 'klasa' => 'class']));
+        foreach (array_slice($fjalet, 0, 6) as $fj) { $w[] = "(emri LIKE ? ESCAPE '\\' OR CAST(encar_id AS TEXT) LIKE ? ESCAPE '\\')"; $x = '%' . addcslashes($fj, '%_\\') . '%'; array_push($a, $x, $x); }
     }
     return $w ? ' WHERE ' . implode(' AND ', $w) : '';
 }
@@ -165,6 +166,36 @@ function veturat(array $f, int $faqja = 1, int $per = 12, bool $admin = false): 
 function markat(bool $admin = false): array
 {
     return pyet('SELECT marka, COUNT(*) FROM veturat' . ($admin ? '' : " WHERE statusi IN ('aktive','rezervuar')") . ' GROUP BY marka ORDER BY 2 DESC, 1')->fetchAll(PDO::FETCH_KEY_PAIR);
+}
+
+/** Markat që kanë vetura me filtrat e tjerë, pa e llogaritur vetë markën. */
+function markat_me_filtra(array $f): array
+{
+    $a = [];
+    $w = filtri_sql(['marka' => ''] + $f, $a);
+    return pyet("SELECT marka, COUNT(*) FROM veturat$w GROUP BY marka ORDER BY 2 DESC, 1", $a)->fetchAll(PDO::FETCH_KEY_PAIR);
+}
+
+/** Fondi i shkurtër për numërimin e menjëhershëm te filtrat. */
+function fondi(): array
+{
+    return array_map(fn($v) => [$v['marka'], $v['karburanti'], (int) $v['viti'], (int) $v['km'], (int) $v['cmimi'], mb_strtolower($v['emri'])],
+        pyet("SELECT marka, karburanti, viti, km, cmimi, emri FROM veturat WHERE statusi IN ('aktive','rezervuar')")->fetchAll());
+}
+
+/** Kur s'ka rezultate: liron filtrat një nga një dhe kthen [veturat, filtrat e hequr]. */
+function te_afertat(array $f): array
+{
+    $hequr = [];
+    foreach (['km' => 'kilometrat', 'viti' => 'viti', 'cmimi' => 'çmimi', 'karburanti' => 'karburanti', 'q' => 'modeli'] as $k => $e) {
+        if (($f[$k] ?? '') === '') continue;
+        $f[$k] = '';
+        $hequr[] = $e;
+        if (!array_filter([$f['marka'], $f['karburanti'], $f['viti'], $f['km'], $f['cmimi'], $f['q']])) break;
+        [$l] = veturat($f, 1, 6);
+        if ($l) return [$l, $hequr];
+    }
+    return [[], []];
 }
 
 function ndrysho_cmimin(int $id, int $cmimi, ?int $dogana): bool

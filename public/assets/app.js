@@ -16,10 +16,30 @@
   var fb = $('[data-filtrat]'), ff = $('#filtrat');
   if (fb) fb.addEventListener('click', function () { var h = ff.classList.toggle('hapur'); fb.setAttribute('aria-expanded', h); });
   $$('form[data-auto]').forEach(function (f) {
-    f.addEventListener('change', function () { $$('select', f).forEach(function (s) { if (!s.value) s.disabled = true; }); f.submit(); });
+    f.addEventListener('change', function () { $$('select,input', f).forEach(function (s) { if (!s.value) s.disabled = true; }); f.submit(); });
   });
-  addEventListener('pageshow', function () { $$('form[data-auto] select').forEach(function (s) { s.disabled = false; }); });
+  addEventListener('pageshow', function () { $$('form[data-auto] select,form[data-auto] input').forEach(function (s) { s.disabled = false; }); });
   var c = $('.cipat [aria-current]'); if (c) c.parentNode.scrollLeft = c.offsetLeft - c.parentNode.clientWidth / 2 + c.offsetWidth / 2;
+
+  // Filtrat: sa vetura ka për secilën zgjedhje, para se të kërkohet
+  $$('form[data-kerkimi]').forEach(function (f) {
+    var l = JSON.parse($('[data-fondi]', f).textContent), sa = $('[data-sa]', f), s = $$('select', f).filter(function (x) { return x.name !== 'rendit'; });
+    var zev = { vw: 'volkswagen', mercedez: 'mercedes', seria: 'series', klasa: 'class' };
+    var mar = f.querySelector('input[type=hidden][name=marka]');
+    s.forEach(function (x) { $$('option', x).forEach(function (o) { o.dataset.t = o.textContent; }); });
+    var numro = function (k, v) {
+      var z = { marka: mar ? mar.value : '' }; s.forEach(function (x) { z[x.name] = x.value; }); if (k) z[k] = v;
+      var fj = f.elements.q.value.toLowerCase().trim().split(/\s+/).filter(Boolean).map(function (w) { return zev[w] || w; });
+      return l.filter(function (c) {
+        return (!z.marka || c[0] === z.marka) && (!z.karburanti || c[1] === z.karburanti) && (!z.viti || c[2] >= +z.viti) && (!z.km || c[3] <= +z.km) && (!z.cmimi || c[4] <= +z.cmimi) && fj.every(function (w) { return c[5].indexOf(w) > -1; });
+      }).length;
+    };
+    var rif = function () {
+      s.forEach(function (x) { $$('option', x).forEach(function (o) { if (!o.value) return; var n = numro(x.name, o.value); o.textContent = o.dataset.t + ' (' + n + ')'; o.disabled = !n && !o.selected; }); });
+      if (sa) { var n = numro(); sa.textContent = n ? 'Shiko ' + n + (n === 1 ? ' veturë' : ' vetura') : 'Shiko më të afërtat'; }
+    };
+    f.addEventListener('input', rif); addEventListener('pageshow', rif); rif();
+  });
 
   /* Rrjedha e fotove: rrëshqitje natyrale e telefonit, ne vetëm e ndjekim. */
   function rrjedha(el, ndrysho) {

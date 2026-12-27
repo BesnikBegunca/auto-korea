@@ -2,7 +2,13 @@
 function faqja_ballina(): void
 {
     [$l] = veturat([], 1, 6);
-    pamja('ballina', ['veturat' => $l, 'markat' => markat()]);
+    pamja('ballina', ['veturat' => $l, 'markat' => markat(), 'fondi' => fondi()]);
+}
+
+/** Kërkimi me fjalë, për kërkesën e gatshme: "BMW, Dizel, nga viti 2020". */
+function kerkimi_me_fjale(array $f): string
+{
+    return implode(', ', array_filter([$f['marka'], $f['q'], $f['karburanti'], $f['viti'] ? 'nga viti ' . (int) $f['viti'] : '', $f['km'] ? 'deri ' . numri($f['km']) . ' km' : '', $f['cmimi'] ? 'deri ' . euro($f['cmimi']) : '']));
 }
 
 function filtrat_nga_url(): array
@@ -17,7 +23,8 @@ function faqja_veturat(): void
     $f = filtrat_nga_url();
     $faqja = max(1, (int) ($_GET['faqja'] ?? 1));
     [$l, $n] = veturat($f, $faqja);
-    pamja('veturat', ['titulli' => $f['marka'] ? $f['marka'] . ' nga Korea' : 'Veturat', 'f' => $f, 'veturat' => $l, 'n' => $n, 'faqja' => $faqja, 'faqet' => max(1, (int) ceil($n / 12)), 'markat' => markat()]);
+    [$afer, $hequr] = $n ? [[], []] : te_afertat($f);
+    pamja('veturat', ['afer' => $afer, 'hequr' => $hequr, 'fondi' => fondi(), 'titulli' => $f['marka'] ? $f['marka'] . ' nga Korea' : 'Veturat', 'f' => $f, 'veturat' => $l, 'n' => $n, 'faqja' => $faqja, 'faqet' => max(1, (int) ceil($n / 12)), 'markat' => markat_me_filtra($f) + ($f['marka'] !== '' ? [$f['marka'] => 0] : [])]);
 }
 
 function faqja_vetura(int $id): void
