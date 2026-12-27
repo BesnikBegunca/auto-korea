@@ -17,7 +17,7 @@ function slug(string $s): string
     $s = strtr(mb_strtolower($s), ['ë' => 'e', 'ç' => 'c']);
     return trim(preg_replace('/[^a-z0-9]+/', '-', $s), '-');
 }
-function lidhja(array $v): string { return '/vetura/' . $v['id'] . '-' . slug($v['emri']); }
+function lidhja(array $v): string { return '/vetura/' . ($v['id'] ?? 'e' . $v['encar_id']) . '-' . slug($v['emri']); }
 function wa(string $teksti = ''): string { return 'https://wa.me/' . cilesimi('whatsapp') . ($teksti !== '' ? '?text=' . rawurlencode($teksti) : ''); }
 
 function nis_sesionin(): void

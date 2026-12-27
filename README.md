@@ -16,6 +16,11 @@ Faqja publike dhe paneli i administratorit. PHP 8.1+ me SQLite, pa biblioteka t�
 Hapet `/admin/aktivizo?kodi=SETUP_KODI` dhe zgjidhet fjalëkalimi. Pastaj hyrja është te `/admin`.
 Nëse harrohet fjalëkalimi, vendosni një `SETUP_KODI` të ri dhe hapeni përsëri lidhjen.
 
+## Kërkimi
+Kërkimi i merr veturat dhe çmimet nga auto-korea.com, vetëm kur kërkon dikush, dhe i ruan 30 minuta (`src/burimi.php`).
+Kur faqja bëhet zyrtare, `live_kerko` dhe `live_vetura` duhet të lidhen direkt me databazën e pronarit.
+Çmimi ose statusi i ndryshuar në admin nuk mbishkruhet më nga burimi.
+
 ## Raportet e Encar-it
 Merren nga faqja publike e kontrollit teknik kur hapet vetura, përkthehen në shqip dhe ruhen 7 ditë.
 Nëse Encar nuk përgjigjet, shfaqet raporti i ruajtur ose lidhja për WhatsApp. Kodi nuk anashkalon asnjë verifikim.

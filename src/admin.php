@@ -52,6 +52,7 @@ function admin_rruget(string $r, bool $post): void
         $r === '/veturat' => admin_veturat(),
         $r === '/veturat/cmimi' && $post => admin_cmimi(),
         $r === '/veturat/cmimet' && $post => admin_cmimet(),
+        $r === '/veturat/gjej' && $post => admin_gjej(),
         $r === '/veturat/re' => admin_vetura(null, $post),
         (bool) preg_match('#^/veturat/(\d+)$#', $r, $m) => admin_vetura((int) $m[1], $post),
         (bool) preg_match('#^/veturat/(\d+)/fshi$#', $r, $m) && $post => admin_fshi((int) $m[1]),
@@ -131,10 +132,20 @@ function numer_ose_null($s): ?int
 
 function admin_veturat(): void
 {
-    $f = filtrat_nga_url() + ['statusi' => is_string($_GET['statusi'] ?? null) ? $_GET['statusi'] : ''];
+    $f = filtrat_nga_url() + ['statusi' => is_string($_GET['statusi'] ?? null) ? $_GET['statusi'] : '', 'dore' => ($_GET['dore'] ?? '') === '1' ? '1' : ''];
     $faqja = max(1, (int) ($_GET['faqja'] ?? 1));
     [$l, $n] = veturat($f, $faqja, 25, true);
     admin_pamja('veturat', ['titulli' => 'Veturat', 'f' => $f, 'veturat' => $l, 'n' => $n, 'faqja' => $faqja, 'faqet' => max(1, (int) ceil($n / 25)), 'markat' => markat(true)]);
+}
+
+/** Hap për ndryshim cilëndo veturë të kërkimit, me ID ose lidhje. */
+function admin_gjej(): never
+{
+    $e = numer_ose_null_gjate((string) ($_POST['id'] ?? ''));
+    $id = $e ? live_vetura($e) : null;
+    if ($id) shko("/admin/veturat/$id");
+    mesazh($e ? 'Vetura nuk u gjet te auto-korea.com. Mund ta shtoni me dorë.' : 'Shkruani ID-në ose lidhjen e veturës.', 'keq');
+    shko('/admin/veturat');
 }
 
 /** Ruajtja e shpejtë nga lista. */
@@ -147,7 +158,7 @@ function admin_cmimi(): never
     if (!$c) json(['ok' => false, 'gabimi' => 'Shkruani çmimin.'], 422);
     $d = numer_ose_null($_POST['dogana'] ?? '');
     ndrysho_cmimin($id, $c, $d);
-    if (isset(STATUSET[$_POST['statusi'] ?? ''])) pyet('UPDATE veturat SET statusi=? WHERE id=?', [$_POST['statusi'], $id]);
+    if (isset(STATUSET[$_POST['statusi'] ?? ''])) if ($_POST['statusi'] !== $v['statusi']) pyet('UPDATE veturat SET statusi=?, dore=1 WHERE id=?', [$_POST['statusi'], $id]);
     json(['ok' => true, 'totali' => euro($c + (int) $d)]);
 }
 
@@ -204,7 +215,7 @@ function admin_vetura(?int $id, bool $post): void
             $a = [$v['foto_id'], $v['encar_id'], $v['marka'], $v['emri'], $v['viti'], $v['km'], $v['karburanti'], $v['marshi'], $v['motori'], $v['uleset'], $v['ngjyra'], $v['regjistrimi'], $v['statusi'], $v['ballina'], json_encode($v['opsionet'], JSON_UNESCAPED_UNICODE), json_encode($v['fotot'])];
             db()->beginTransaction();
             if ($id) {
-                pyet('UPDATE veturat SET foto_id=?,encar_id=?,marka=?,emri=?,viti=?,km=?,karburanti=?,marshi=?,motori=?,uleset=?,ngjyra=?,regjistrimi=?,statusi=?,ballina=?,opsionet=?,fotot=?,ndryshuar=CURRENT_TIMESTAMP WHERE id=?', [...$a, $id]);
+                pyet('UPDATE veturat SET foto_id=?,encar_id=?,marka=?,emri=?,viti=?,km=?,karburanti=?,marshi=?,motori=?,uleset=?,ngjyra=?,regjistrimi=?,statusi=?,ballina=?,opsionet=?,fotot=?,dore=1,ndryshuar=CURRENT_TIMESTAMP WHERE id=?', [...$a, $id]);
                 if (id_raporti($vj) !== id_raporti($v)) pyet('UPDATE veturat SET aksident=NULL WHERE id=?', [$id]);
                 ndrysho_cmimin($id, $v['cmimi'], $v['dogana']);
             } else {
@@ -323,7 +334,10 @@ function admin_cilesimet(bool $post): void
         $t = fn(string $k) => mb_substr(trim((string) ($_POST[$k] ?? '')), 0, 200);
         $wa = preg_replace('/\D/', '', $t('whatsapp'));
         $no = (float) str_replace(',', '.', $t('norma'));
-        if (strlen($wa) < 8) $g = 'Numri i WhatsApp-it duhet me prefiks, p.sh. 38344488978.';
+        $rp = (float) str_replace(',', '.', $t('rregullim_perqind'));
+        $re = (int) preg_replace('/[^\d-]/', '', $t('rregullim_euro'));
+        if (abs($rp) > 50 || abs($re) > 20000) $g = 'Rregullimi i çmimeve mund të jetë deri në 50% ose 20.000 €.';
+        elseif (strlen($wa) < 8) $g = 'Numri i WhatsApp-it duhet me prefiks, p.sh. 38344488978.';
         elseif (!preg_match('#^https://#', $t('harta'))) $g = 'Lidhja e hartës duhet të fillojë me https://';
         elseif ($no <= 0 || $no > 40) $g = 'Norma duhet të jetë mes 0 dhe 40.';
         else {
@@ -331,6 +345,9 @@ function admin_cilesimet(bool $post): void
             ruaj_cilesimin('whatsapp', $wa);
             ruaj_cilesimin('norma', (string) $no);
             ruaj_cilesimin('dorezuar', (string) max(0, (int) preg_replace('/\D/', '', $t('dorezuar'))));
+            ruaj_cilesimin('rregullim_perqind', (string) $rp);
+            ruaj_cilesimin('rregullim_euro', (string) $re);
+            foreach (pyet('SELECT id, cmimi_burimi FROM veturat WHERE dore=0 AND cmimi_burimi>0')->fetchAll() as $v) pyet('UPDATE veturat SET cmimi=? WHERE id=?', [me_rregullim((int) $v['cmimi_burimi']), $v['id']]);
             foreach (['instagram', 'tiktok'] as $k) ruaj_cilesimin($k, preg_replace('/[^A-Za-z0-9._]/', '', ltrim($t($k), '@')));
             mesazh('Cilësimet u ruajtën.');
             shko('/admin/cilesimet');

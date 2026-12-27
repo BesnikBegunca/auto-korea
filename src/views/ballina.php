@@ -8,9 +8,8 @@
 </div>
 <div class="mes">
 <form class="kerkimi" data-kerkimi action="/veturat" method="get">
-<label class="zgj"><span>Marka</span><select name="marka"><option value="">Të gjitha</option><?php foreach ($markat as $m => $n): ?><option value="<?= h($m) ?>"><?= h($m) ?></option><?php endforeach ?></select></label>
-<?php $f = []; require __DIR__ . '/_filtrat.php' ?>
-<button class="btn i-madh" type="submit"><?= ikona('kerko', 20) ?><span data-sa>Kërko</span></button>
+<?php require __DIR__ . '/_filtrat.php' ?>
+<button class="btn i-madh" type="submit"><?= ikona('kerko', 20) ?>Kërko</button>
 </form>
 </div>
 </section>

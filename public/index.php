@@ -13,6 +13,7 @@ require __DIR__ . '/../src/baza.php';
 putenv('ENCAR_CACHE=' . dosja_te_dhenave() . '/raportet');
 require __DIR__ . '/../src/raporti-encar.php';
 require __DIR__ . '/../src/ndihma.php';
+require __DIR__ . '/../src/burimi.php';
 require __DIR__ . '/../src/faqet.php';
 require __DIR__ . '/../src/admin.php';
 
@@ -42,6 +43,7 @@ match (true) {
     $rruga === '/' => faqja_ballina(),
     $rruga === '/veturat' => faqja_veturat(),
     (bool) preg_match('#^/vetura/(\d{1,9})(?:-[a-z0-9-]*)?$#', $rruga, $m) => faqja_vetura((int) $m[1]),
+    (bool) preg_match('#^/vetura/e(\d{7,9})(?:-[a-z0-9-]*)?$#', $rruga, $m) => faqja_live((int) $m[1]),
     (bool) preg_match('#^/raporti/(\d{1,9})$#', $rruga, $m) => faqja_raporti((int) $m[1]),
     $rruga === '/kerkesa' && $post => ruaj_kerkesen(),
     $rruga === '/garancioni' => pamja('garancioni', ['titulli' => 'Garancioni']),

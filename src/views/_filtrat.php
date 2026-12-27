@@ -1,11 +1,18 @@
-<?php /** Vetëm zgjedhjet që ekzistojnë në fond. @var array $f @var array $fondi */
-$kar = array_values(array_unique(array_column($fondi, 1))); sort($kar);
-$vitet = array_unique(array_column($fondi, 2)); rsort($vitet);
-$kufijt = function (array $l, int $kol) use ($fondi): array { $x = array_column($fondi, $kol); return $x ? array_values(array_filter($l, fn($k) => $k >= min($x) && $k < max($x))) : []; };
-$opt = function ($v, string $e, string $k) use ($f) { echo '<option value="' . h($v) . '"' . (($f[$k] ?? '') === (string) $v ? ' selected' : '') . '>' . h($e) . '</option>'; }; ?>
-<label class="zgj zgj-m"><span>Modeli</span><input type="search" name="q" value="<?= h($f['q'] ?? '') ?>" placeholder="P.sh. X1, A4" autocomplete="off" maxlength="60"></label>
-<label class="zgj"><span>Karburanti</span><select name="karburanti"><option value="">Të gjitha</option><?php foreach ($kar as $k) $opt($k, $k, 'karburanti') ?></select></label>
-<label class="zgj"><span>Viti nga</span><select name="viti"><option value="">Çdo vit</option><?php foreach ($vitet as $y) $opt($y, (string) $y, 'viti') ?></select></label>
-<label class="zgj"><span>Kilometra deri</span><select name="km"><option value="">Pa limit</option><?php foreach ($kufijt([50000, 75000, 100000, 125000, 150000, 200000], 3) as $k) $opt($k, numri($k) . ' km', 'km') ?></select></label>
-<label class="zgj"><span>Çmimi deri</span><select name="cmimi"><option value="">Pa limit</option><?php foreach ($kufijt([8000, 10000, 12000, 15000, 20000, 30000, 50000], 4) as $k) $opt($k, euro($k), 'cmimi') ?></select></label>
-<script type="application/json" data-fondi><?= json_encode($fondi, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
+<?php /** @var array $f @var bool $plote */
+$opt = function ($v, string $e, string $k) use ($f) { echo '<option value="' . h($v) . '"' . ($f[$k] === (string) $v ? ' selected' : '') . '>' . h($e) . '</option>'; };
+$zgj = function (string $k, string $e, string $bosh, array $l) use ($opt) { echo '<label class="zgj"><span>' . $e . '</span><select name="' . $k . '"><option value="">' . $bosh . '</option>'; foreach ($l as $v => $t) $opt($v, $t, $k); echo '</select></label>'; };
+$vitet = array_combine($x = range((int) date('Y'), 2015), array_map('strval', $x));
+$km = []; foreach ([10000, 20000, 30000, 50000, 75000, 100000, 150000, 200000] as $x) $km[$x] = numri($x) . ' km';
+$eu = []; foreach ([5000, 8000, 10000, 12000, 15000, 20000, 25000, 30000, 40000, 50000, 70000, 100000] as $x) $eu[$x] = euro($x);
+$zgj('marka', 'Marka', 'Të gjitha', array_combine($x = array_keys(modelet()), array_map('emri_bukur', $x)));
+$mo = modelet()[$f['marka']] ?? []; ?>
+<label class="zgj"><span>Modeli</span><select name="modeli" data-modeli<?= $mo ? '' : ' disabled' ?>><option value=""><?= $f['marka'] ? 'Të gjitha' : 'Zgjidh markën' ?></option><?php foreach ($mo as $m) $opt($m, emri_bukur($m), 'modeli') ?></select></label>
+<?php $zgj('karburanti', 'Karburanti', 'Të gjitha', array_combine(KARBURANTET, KARBURANTET));
+if (!empty($plote)) $zgj('motori', 'Motori', 'Të gjitha', MOTORET);
+$zgj('viti', 'Viti nga', 'Çdo vit', $vitet);
+if (!empty($plote)) { $zgj('viti_deri', 'Viti deri', 'Çdo vit', $vitet); $zgj('km_nga', 'Kilometra nga', 'Pa limit', $km); }
+$zgj('km', 'Kilometra deri', 'Pa limit', $km);
+if (!empty($plote)) $zgj('cmimi_nga', 'Çmimi nga', 'Pa limit', $eu);
+$zgj('cmimi', 'Çmimi deri', 'Pa limit', $eu);
+$mj = []; foreach (modelet() as $k => $l) $mj[$k] = array_map(fn($m) => [$m, emri_bukur($m)], $l); ?>
+<script type="application/json" data-modelet><?= json_encode($mj, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>

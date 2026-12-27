@@ -26,6 +26,7 @@ function db(): PDO
     $p->exec('PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000');
     if (!$p->query("SELECT 1 FROM sqlite_master WHERE name='veturat'")->fetchColumn()) krijo_bazen($p);
     if ((int) $p->query('PRAGMA user_version')->fetchColumn() < 1) shto_foto_id($p);
+    if ((int) $p->query('PRAGMA user_version')->fetchColumn() < 2) shto_burimin($p);
     return $p;
 }
 
@@ -38,6 +39,22 @@ function shto_foto_id(PDO $p): void
         $q = $p->prepare('UPDATE veturat SET foto_id=? WHERE encar_id=?');
         foreach (json_decode((string) @file_get_contents(__DIR__ . '/seed/veturat.json'), true) ?: [] as $v) if (!empty($v['foto_id'])) $q->execute([$v['foto_id'], $v['encar_id']]);
         $p->exec('PRAGMA user_version=1');
+    }
+    $p->exec('COMMIT');
+}
+
+/**
+ * dore=1: çmimin ose statusin e ka vendosur admini dhe burimi nuk e prek më.
+ * cmimi_burimi: çmimi i papërpunuar nga burimi.
+ */
+function shto_burimin(PDO $p): void
+{
+    $p->exec('BEGIN IMMEDIATE');
+    if ((int) $p->query('PRAGMA user_version')->fetchColumn() < 2) {
+        $p->exec('ALTER TABLE veturat ADD COLUMN dore INTEGER NOT NULL DEFAULT 1');
+        $p->exec('ALTER TABLE veturat ADD COLUMN cmimi_burimi INTEGER');
+        $p->exec("UPDATE veturat SET dore=0, cmimi_burimi=cmimi WHERE encar_id IS NOT NULL AND statusi='aktive' AND id NOT IN (SELECT vetura_id FROM cmimet)");
+        $p->exec('PRAGMA user_version=2');
     }
     $p->exec('COMMIT');
 }
@@ -96,7 +113,7 @@ function cilesimi(string $k, bool $rifresko = false): string
     static $c = null;
     static $baza = ['telefoni' => '+383 44 488 978', 'whatsapp' => '38344488978', 'adresa' => 'Aga Auto Center, Bardhosh',
         'harta' => 'https://maps.google.com/?q=Prishtine+Bardhosh+Aga+Auto+Center', 'instagram' => 'autokorea_egzonsahiti',
-        'tiktok' => 'autokorea_egzonsahiti', 'norma' => '8', 'dorezuar' => '700'];
+        'tiktok' => 'autokorea_egzonsahiti', 'norma' => '8', 'rregullim_perqind' => '0', 'rregullim_euro' => '0', 'dorezuar' => '700'];
     if ($c === null || $rifresko) $c = pyet('SELECT celesi, vlera FROM cilesimet')->fetchAll(PDO::FETCH_KEY_PAIR);
     return $c[$k] ?? $baza[$k] ?? '';
 }
@@ -139,6 +156,7 @@ function filtri_sql(array $f, array &$a, bool $admin = false): string
     $w = [];
     if (!$admin) $w[] = "statusi IN ('aktive','rezervuar')";
     elseif (isset(STATUSET[$f['statusi'] ?? ''])) { $w[] = 'statusi=?'; $a[] = $f['statusi']; }
+    if ($admin && ($f['dore'] ?? '') === '1') $w[] = 'dore=1';
     foreach (['marka', 'karburanti'] as $k) if (($f[$k] ?? '') !== '') { $w[] = "$k=?"; $a[] = $f[$k]; }
     if ((int) ($f['viti'] ?? 0)) { $w[] = 'viti>=?'; $a[] = (int) $f['viti']; }
     if ((int) ($f['km'] ?? 0)) { $w[] = 'km<=?'; $a[] = (int) $f['km']; }
@@ -168,42 +186,12 @@ function markat(bool $admin = false): array
     return pyet('SELECT marka, COUNT(*) FROM veturat' . ($admin ? '' : " WHERE statusi IN ('aktive','rezervuar')") . ' GROUP BY marka ORDER BY 2 DESC, 1')->fetchAll(PDO::FETCH_KEY_PAIR);
 }
 
-/** Markat që kanë vetura me filtrat e tjerë, pa e llogaritur vetë markën. */
-function markat_me_filtra(array $f): array
-{
-    $a = [];
-    $w = filtri_sql(['marka' => ''] + $f, $a);
-    return pyet("SELECT marka, COUNT(*) FROM veturat$w GROUP BY marka ORDER BY 2 DESC, 1", $a)->fetchAll(PDO::FETCH_KEY_PAIR);
-}
-
-/** Fondi i shkurtër për numërimin e menjëhershëm te filtrat. */
-function fondi(): array
-{
-    return array_map(fn($v) => [$v['marka'], $v['karburanti'], (int) $v['viti'], (int) $v['km'], (int) $v['cmimi'], mb_strtolower($v['emri'])],
-        pyet("SELECT marka, karburanti, viti, km, cmimi, emri FROM veturat WHERE statusi IN ('aktive','rezervuar')")->fetchAll());
-}
-
-/** Kur s'ka rezultate: liron filtrat një nga një dhe kthen [veturat, filtrat e hequr]. */
-function te_afertat(array $f): array
-{
-    $hequr = [];
-    foreach (['km' => 'kilometrat', 'viti' => 'viti', 'cmimi' => 'çmimi', 'karburanti' => 'karburanti', 'q' => 'modeli'] as $k => $e) {
-        if (($f[$k] ?? '') === '') continue;
-        $f[$k] = '';
-        $hequr[] = $e;
-        if (!array_filter([$f['marka'], $f['karburanti'], $f['viti'], $f['km'], $f['cmimi'], $f['q']])) break;
-        [$l] = veturat($f, 1, 6);
-        if ($l) return [$l, $hequr];
-    }
-    return [[], []];
-}
-
 function ndrysho_cmimin(int $id, int $cmimi, ?int $dogana): bool
 {
     $v = pyet('SELECT cmimi, dogana FROM veturat WHERE id=?', [$id])->fetch();
     if (!$v) return false;
     if ((int) $v['cmimi'] === $cmimi && ($v['dogana'] === null ? null : (int) $v['dogana']) === $dogana) return false;
-    pyet('UPDATE veturat SET cmimi=?, dogana=?, ndryshuar=CURRENT_TIMESTAMP WHERE id=?', [$cmimi, $dogana, $id]);
+    pyet('UPDATE veturat SET cmimi=?, dogana=?, dore=1, ndryshuar=CURRENT_TIMESTAMP WHERE id=?', [$cmimi, $dogana, $id]);
     pyet('INSERT INTO cmimet (vetura_id,cmimi_vjeter,cmimi_ri,dogana_vjeter,dogana_ri) VALUES (?,?,?,?,?)', [$id, $v['cmimi'], $cmimi, $v['dogana'], $dogana]);
     return true;
 }

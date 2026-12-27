@@ -6,9 +6,13 @@ require __DIR__ . '/baza.php';
 putenv('ENCAR_CACHE=' . dosja_te_dhenave() . '/raportet');
 require __DIR__ . '/raporti-encar.php';
 require __DIR__ . '/ndihma.php';
+require __DIR__ . '/burimi.php';
+
+// Veturat e ballinës: çmimi dhe gjendja nga burimi
+foreach (pyet("SELECT encar_id FROM veturat WHERE ballina=1 AND dore=0 AND encar_id IS NOT NULL LIMIT 12")->fetchAll() as $v) { live_vetura((int) $v['encar_id']); sleep(2); }
 
 $ok = $pa = $radhazi = 0;
-foreach (pyet("SELECT * FROM veturat WHERE statusi IN ('aktive','rezervuar') ORDER BY ballina DESC, id")->fetchAll() as $v) {
+foreach (pyet("SELECT * FROM veturat WHERE statusi IN ('aktive','rezervuar') ORDER BY ballina DESC, id DESC LIMIT 60")->fetchAll() as $v) {
     $e = id_raporti($v);
     if (!$e) continue;
     [$r, $rifresko] = raporti_ruajtur($e);

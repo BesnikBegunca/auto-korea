@@ -5,7 +5,9 @@
 <label><span>Statusi</span><select name="statusi" data-dergo><option value="">Të gjitha</option><?php foreach (STATUSET as $k => $e): ?><option value="<?= $k ?>"<?= $f['statusi'] === $k ? ' selected' : '' ?>><?= $e ?></option><?php endforeach ?></select></label>
 <label><span>Rendit</span><select name="rendit" data-dergo><?php foreach (['re' => 'Të fundit', 'lire' => 'Më të lirat', 'shtrenjte' => 'Më të shtrenjtat', 'km' => 'Më pak km'] as $k => $e): ?><option value="<?= $k ?>"<?= $f['rendit'] === $k ? ' selected' : '' ?>><?= $e ?></option><?php endforeach ?></select></label>
 <button class="btn-v">Kërko</button>
+<label class="po gjate"><input type="checkbox" name="dore" value="1" data-dergo<?= $f['dore'] ? ' checked' : '' ?>><span>Vetëm ato me çmim tuajin</span></label>
 </form>
+<form class="kutia gjej" method="post" action="/admin/veturat/gjej"><?= csrf_fusha() ?><label class="fusha"><span>Ndrysho çmimin e cilësdo veture</span><input name="id" placeholder="ID ose lidhja nga auto-korea.com ose Encar" required></label><button class="btn">Hape</button><p class="imtesi">Kërkimi i faqes i merr veturat dhe çmimet direkt nga auto-korea.com. Çmimi që e ndryshoni këtu mbetet i juaji.</p></form>
 <details class="kutia shume"><summary>Ndrysho shumë çmime njëherësh</summary>
 <form class="ad-f" method="post" action="/admin/veturat/cmimet"><?= csrf_fusha() ?>
 <label><span>Veturat</span><select name="marka"><option value="">Të gjitha markat</option><?php foreach ($markat as $m => $sa): ?><option<?= $f['marka'] === $m ? ' selected' : '' ?>><?= h($m) ?></option><?php endforeach ?></select></label>
@@ -17,7 +19,7 @@
 <?php foreach ($veturat as $v): ?><form class="ad-v" method="post" action="/admin/veturat/cmimi" data-cmimi>
 <?= csrf_fusha() ?><input type="hidden" name="id" value="<?= $v['id'] ?>">
 <a class="ad-vf" href="/admin/veturat/<?= $v['id'] ?>" tabindex="-1" aria-hidden="true"><?php if ($v['fotot']): ?><img src="<?= h(foto_url($v, $v['fotot'][0], 240)) ?>" alt="" loading="lazy" width="120" height="72"><?php endif ?></a>
-<a class="ad-ve" href="/admin/veturat/<?= $v['id'] ?>"><b><?= h($v['emri']) ?></b><small><?= $v['viti'] ?>, <?= numri($v['km']) ?> km<?= $v['ballina'] ? ', në ballinë' : '' ?></small><?php if ($v['aksident']): ?><small class="keq">Aksident sipas raportit</small><?php endif ?></a>
+<a class="ad-ve" href="/admin/veturat/<?= $v['id'] ?>"><b><?= h($v['emri']) ?></b><small><?= $v['viti'] ?>, <?= numri($v['km']) ?> km<?= $v['ballina'] ? ', në ballinë' : '' ?><?= $v['dore'] ? ', çmim i juaji' : '' ?></small><?php if ($v['aksident']): ?><small class="keq">Aksident sipas raportit</small><?php endif ?></a>
 <label><span>Çmimi €</span><input name="cmimi" inputmode="numeric" value="<?= numri($v['cmimi']) ?>" aria-label="Çmimi për <?= h($v['emri']) ?>"></label>
 <label><span>Dogana €</span><input name="dogana" inputmode="numeric" value="<?= $v['dogana'] === null ? '' : numri($v['dogana']) ?>"></label>
 <label><span>Statusi</span><select name="statusi"><?php foreach (STATUSET as $k => $e): ?><option value="<?= $k ?>"<?= $v['statusi'] === $k ? ' selected' : '' ?>><?= $e ?></option><?php endforeach ?></select></label>

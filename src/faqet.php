@@ -2,13 +2,7 @@
 function faqja_ballina(): void
 {
     [$l] = veturat([], 1, 6);
-    pamja('ballina', ['veturat' => $l, 'markat' => markat(), 'fondi' => fondi()]);
-}
-
-/** Kërkimi me fjalë, për kërkesën e gatshme: "BMW, Dizel, nga viti 2020". */
-function kerkimi_me_fjale(array $f): string
-{
-    return implode(', ', array_filter([$f['marka'], $f['q'], $f['karburanti'], $f['viti'] ? 'nga viti ' . (int) $f['viti'] : '', $f['km'] ? 'deri ' . numri($f['km']) . ' km' : '', $f['cmimi'] ? 'deri ' . euro($f['cmimi']) : '']));
+    pamja('ballina', ['veturat' => $l, 'f' => filtrat_live()]);
 }
 
 function filtrat_nga_url(): array
@@ -18,18 +12,68 @@ function filtrat_nga_url(): array
     return $f;
 }
 
+const FILTRAT = ['marka', 'modeli', 'karburanti', 'motori', 'viti', 'viti_deri', 'km_nga', 'km', 'cmimi_nga', 'cmimi'];
+
+function filtrat_live(): array
+{
+    $f = [];
+    foreach (FILTRAT as $k) $f[$k] = is_string($_GET[$k] ?? null) ? mb_substr($_GET[$k], 0, 40) : '';
+    foreach (['viti', 'viti_deri', 'km_nga', 'km', 'cmimi_nga', 'cmimi'] as $k) $f[$k] = preg_match('/^\d{1,7}$/', $f[$k]) ? $f[$k] : '';
+    if (!isset(modelet()[$f['marka']])) $f['marka'] = $f['modeli'] = '';
+    if ($f['modeli'] !== '' && !in_array($f['modeli'], modelet()[$f['marka']], true)) $f['modeli'] = '';
+    if (!isset(KARBURANTI_BURIMI[$f['karburanti']])) $f['karburanti'] = '';
+    if (!isset(MOTORET[$f['motori']])) $f['motori'] = '';
+    return $f;
+}
+
+/** "BMW X5, Dizel, nga viti 2020, deri 40.000 €" */
+function kerkimi_me_fjale(array $f): string
+{
+    return implode(', ', array_filter([trim(emri_bukur($f['marka']) . ' ' . emri_bukur($f['modeli'])), $f['karburanti'], MOTORET[$f['motori']] ?? '',
+        $f['viti'] ? 'nga viti ' . $f['viti'] : '', $f['viti_deri'] ? 'deri në vitin ' . $f['viti_deri'] : '', $f['km_nga'] ? 'nga ' . numri($f['km_nga']) . ' km' : '', $f['km'] ? 'deri ' . numri($f['km']) . ' km' : '',
+        $f['cmimi_nga'] ? 'nga ' . euro($f['cmimi_nga']) : '', $f['cmimi'] ? 'deri ' . euro($f['cmimi']) : '']));
+}
+
+/** Kur s'ka rezultate, lirohen filtrat me radhë. Kthen [veturat, çka u hoq]. */
+function te_afertat(array $f): array
+{
+    $hequr = [];
+    foreach ([['kilometrat, viti dhe çmimi', ['km', 'km_nga', 'viti', 'viti_deri', 'cmimi', 'cmimi_nga']], ['karburanti dhe motori', ['karburanti', 'motori']], ['modeli', ['modeli']]] as [$e, $ks]) {
+        if (!array_filter(array_intersect_key($f, array_flip($ks)))) continue;
+        foreach ($ks as $k) $f[$k] = '';
+        $hequr[] = $e;
+        if (!array_filter($f)) break;
+        $r = live_kerko($f);
+        if ($r && $r['veturat']) return [array_slice($r['veturat'], 0, 6), $hequr];
+    }
+    return [[], []];
+}
+
 function faqja_veturat(): void
 {
-    $f = filtrat_nga_url();
-    $faqja = max(1, (int) ($_GET['faqja'] ?? 1));
-    [$l, $n] = veturat($f, $faqja);
-    [$afer, $hequr] = $n ? [[], []] : te_afertat($f);
-    pamja('veturat', ['afer' => $afer, 'hequr' => $hequr, 'fondi' => fondi(), 'titulli' => $f['marka'] ? $f['marka'] . ' nga Korea' : 'Veturat', 'f' => $f, 'veturat' => $l, 'n' => $n, 'faqja' => $faqja, 'faqet' => max(1, (int) ceil($n / 12)), 'markat' => markat_me_filtra($f) + ($f['marka'] !== '' ? [$f['marka'] => 0] : [])]);
+    $f = filtrat_live();
+    $faqja = min(6000, max(1, (int) ($_GET['faqja'] ?? 1)));
+    $r = live_kerko($f, $faqja);
+    $d = ['titulli' => $f['marka'] ? trim(emri_bukur($f['marka']) . ' ' . emri_bukur($f['modeli'])) . ' nga Korea' : 'Veturat', 'f' => $f, 'faqja' => $faqja, 'afer' => [], 'hequr' => [], 'rezerve' => !$r];
+    if (!$r) {
+        [$l, $n] = veturat(['marka' => $f['marka'], 'karburanti' => $f['karburanti'], 'viti' => $f['viti'], 'km' => $f['km'], 'cmimi' => $f['cmimi']], $faqja, 30);
+        $r = ['veturat' => $l, 'sa' => $n, 'sakte' => true, 'faqet' => max(1, (int) ceil($n / 30))];
+    } elseif (!$r['veturat'] && $faqja === 1) [$d['afer'], $d['hequr']] = te_afertat($f);
+    pamja('veturat', $d + ['veturat' => $r['veturat'], 'n' => $r['sa'], 'sakte' => $r['sakte'], 'faqet' => $r['faqet']]);
+}
+
+/** Vetura nga kërkimi: ruhet te ne dhe hapet me adresën e vet. */
+function faqja_live(int $encar): never
+{
+    $id = live_vetura($encar);
+    if (!$id) gabim(404, 'Kjo veturë nuk u hap', 'Ndoshta është shitur, ose lidhja me Korenë është e ngadaltë. Provoni përsëri pas pak.');
+    shko(lidhja(vetura($id)));
 }
 
 function faqja_vetura(int $id): void
 {
     $v = vetura($id);
+    if ($v && !$v['dore'] && $v['encar_id']) { live_vetura((int) $v['encar_id']); $v = vetura($id); }
     if (!$v || $v['statusi'] === 'fshehur') gabim(404, 'Kjo veturë nuk është më', 'Shikoni veturat e tjera në Kore.');
     if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) !== lidhja($v)) shko(lidhja($v));
     [$r, $rifresko] = raporti_ruajtur(id_raporti($v) ?: null);
