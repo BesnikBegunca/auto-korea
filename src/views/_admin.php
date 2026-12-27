@@ -1,4 +1,4 @@
-<?php $ku = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH); $ver = @filemtime(__DIR__ . '/../../public/assets/admin.css'); $m = mesazh(); ?>
+<?php $ku = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH); $ver = versioni(); $m = mesazh(); ?>
 <!doctype html>
 <html lang="sq"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?= h($titulli) ?> – Admin</title><meta name="robots" content="noindex"><meta name="csrf" content="<?= csrf() ?>"><link rel="icon" href="/assets/ikona.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/app.css?v=<?= $ver ?>"><link rel="stylesheet" href="/assets/admin.css?v=<?= $ver ?>"><script src="/assets/admin.js?v=<?= $ver ?>" defer></script></head>
 <body class="admin">

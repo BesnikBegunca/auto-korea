@@ -1,4 +1,4 @@
-<?php $t = isset($titulli) ? $titulli . ' – Auto Korea' : 'Auto Korea – Vetura nga Korea në Kosovë'; $ver = @filemtime(__DIR__ . '/../../public/assets/app.css'); $ku = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH); ?>
+<?php $t = isset($titulli) ? $titulli . ' – Auto Korea' : 'Auto Korea – Vetura nga Korea në Kosovë'; $ver = versioni(); $ku = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH); ?>
 <!doctype html>
 <html lang="sq">
 <head>

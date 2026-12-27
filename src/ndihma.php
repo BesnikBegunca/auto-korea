@@ -87,3 +87,14 @@ const OPSIONET = [
     'Teknologjia' => ['Navigacion', 'Ekran në xham (HUD)', 'Kamera e prapme', 'Kamera 360 gradë', 'Sensorë parkimi (para, prapa)', 'Tempomat', 'Ekran i përparmë', 'Bluetooth', 'USB', 'AUX', 'Lexues CD'],
     'Pamja dhe drejtimi' => ['Drita HID / LED', 'Drita automatike', 'Fellne alumini', 'Mbajtëse çatie', 'Pasqyra që palosen elektrikisht', 'Marsh në timon', 'Suspension elektronik (ECS)', 'Fren parkimi elektronik (EPB)'],
 ];
+
+/** Versioni i stilit dhe skriptave, sipas përmbajtjes: ndryshon vetëm kur ndryshojnë skedarët. */
+function versioni(): string
+{
+    static $v = null;
+    if ($v === null) {
+        $d = is_dir(__DIR__ . '/../public/assets') ? __DIR__ . '/../public/assets' : $_SERVER['DOCUMENT_ROOT'] . '/assets';
+        $v = substr(md5(implode('', array_map(fn($f) => (string) @md5_file("$d/$f"), ['app.css', 'app.js', 'admin.css', 'admin.js']))), 0, 10);
+    }
+    return $v;
+}
