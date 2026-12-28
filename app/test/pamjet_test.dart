@@ -11,6 +11,7 @@ import 'package:autokorea/ekranet/rezultatet.dart';
 import 'package:autokorea/ekranet/vetura.dart';
 import 'package:autokorea/gjendja.dart';
 import 'package:autokorea/main.dart';
+import 'package:autokorea/njoftimet.dart';
 import 'package:autokorea/pamja.dart';
 import 'package:autokorea/pdf.dart';
 import 'package:flutter/cupertino.dart';
@@ -37,6 +38,7 @@ class ApiProve extends Api {
     if (rruga == '/veturat') return te(pyetja?['modeli'] == 'X5' ? 'bosh' : 'veturat');
     if (rruga == '/kerkesa' && '${trupi!['emri']}'.length < 2) throw ApiGabim('Shkruani emrin tuaj.', kodi: 422, fusha: 'emri');
     if (rruga == '/cmimet') return {'ok': true, 'cmimet': [for (final i in trupi!['id'] as List) {'id': i, 'cmimi': i == 2 ? 12600 : 13600, 'statusi': 'aktive'}]};
+    if (rruga.startsWith('/pajisja')) return {'ok': true};
     if (rruga == '/porosia') {
       if (trupi!['kodi'] == 'KEQ') throw ApiGabim('Ky kod nuk u gjet. Kontrollojeni edhe një herë.', kodi: 404);
       return te('porosia');
@@ -51,6 +53,24 @@ class ApiProve extends Api {
     }
     return te(rruga.substring(1).replaceAll('/', '-'));
   }
+}
+
+class UraProve extends UraNjoftimeve {
+  UraProve(this.gj);
+  String gj;
+  int pyetje = 0;
+  @override
+  Future<String?> gjendja() async => gj;
+  @override
+  Future<String?> lejo() async {
+    pyetje++;
+    return gj = 'lejuar';
+  }
+
+  @override
+  Future<String?> token() async => 'ab' * 32;
+  @override
+  Future<Harta?> prekja() async => null;
 }
 
 void main() {
@@ -71,7 +91,7 @@ void main() {
   });
 
   final key = GlobalKey();
-  Future<Gjendja> hap(WidgetTester t, {Widget? w, int tab = 0, bool plot = true, Size m = const Size(402, 874), double shkronja = 1, String? token}) async {
+  Future<Gjendja> hap(WidgetTester t, {Widget? w, int tab = 0, bool plot = true, Size m = const Size(402, 874), double shkronja = 1, String? token, UraNjoftimeve? ura}) async {
     t.view
       ..physicalSize = m * 2
       ..devicePixelRatio = 2
@@ -80,7 +100,7 @@ void main() {
     addTearDown(t.view.reset);
     addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
     SharedPreferences.setMockInitialValues({});
-    final g = Gjendja(ApiProve(), await SharedPreferences.getInstance(), sekretet: null);
+    final g = Gjendja(ApiProve(), await SharedPreferences.getInstance(), sekretet: null, ura: ura);
     await g.lexo();
     g.token = token;
     if (plot) {
@@ -93,7 +113,8 @@ void main() {
       await g.kontrolloKerkimet();
       await g.ndiqPorosine('ABCD2345');
     }
-    await t.pumpWidget(RepaintBoundary(key: key, child: Aplikacioni(g, fillimi: w ?? Korniza(fillo: tab))));
+    if (ura == null && (tab == 1 || tab == 3)) g.njoftimet = 'lejuar';
+    await t.pumpWidget(RepaintBoundary(key: key, child: Aplikacioni(g, fillimi: w ?? (tab == 0 ? null : Korniza(fillo: tab)))));
     await t.runAsync(() async {
       for (final f in <ImageProvider>[...foto.values, const AssetImage('assets/hero.jpg')]) await precacheImage(f, key.currentContext!);
     });
@@ -258,6 +279,37 @@ void main() {
       for (var k = 0; k < 4; k++) await t.pump(const Duration(milliseconds: 400));
       expect(find.text('hape').hitTestable(), findsOneWidget, reason: 'kthimi nga $e');
     }
+  });
+
+  testWidgets('njoftimet', (t) async {
+    final u = UraProve('papyetur');
+    final g = await hap(t, plot: false, ura: u);
+    List<Object?> dergesat(String r) => [for (final (k, b) in (g.api as ApiProve).thirrjet) if (k == r) b];
+    await g.rifresko();
+    await t.pump(const Duration(seconds: 3));
+    expect(u.pyetje, 0, reason: 'nuk pyet pa arsye');
+    expect(dergesat('/pajisja'), isEmpty);
+    g.ndrroRuajtjen(v(g, 0));
+    g.ndrroKerkimin(Filtrat({'marka': 'BMW'}), []);
+    await t.pump(const Duration(seconds: 3));
+    expect(u.pyetje, 1);
+    expect(dergesat('/pajisja'), hasLength(1), reason: 'dy ndryshime, një dërgesë');
+    final d = dergesat('/pajisja').single as Harta;
+    expect(d['ruajtura'], [{'id': 1, 'cmimi': v(g, 0).cmimi}]);
+    expect(d['kerkimet'], [{'marka': 'BMW'}]);
+    for (final (p, e) in <(Harta, Finder)>[
+      ({'lloji': 'vetura', 'id': 1}, find.text('Jam i interesuar')),
+      ({'lloji': 'kerkesa'}, find.text('Hyrja')),
+      ({'lloji': 'kerkimi'}, find.text('Kërkimet')),
+    ]) {
+      hapNjoftimin(g, p);
+      for (var k = 0; k < 4; k++) await t.pump(const Duration(milliseconds: 400));
+      expect(e.hitTestable(), findsWidgets, reason: '$p');
+    }
+    u.gj = 'ndaluar';
+    await g.shikoNjoftimet();
+    expect(dergesat('/pajisja/hiq'), hasLength(1), reason: 'kur fiken, serveri e harron telefonin');
+    await t.pump(const Duration(seconds: 3));
   });
 
   testWidgets('pdf', (t) async {

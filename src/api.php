@@ -21,6 +21,8 @@ function api_rruget(string $r, bool $post): never
         $r === '/cmimet' && $post => api_cmimet(),
         $r === '/kerkesa' && $post => ruaj_kerkesen(true),
         $r === '/porosia' && $post => api_porosia(),
+        $r === '/pajisja' && $post => api_pajisja(),
+        $r === '/pajisja/hiq' && $post => api_pajisja_hiq(),
         default => json(['ok' => false, 'gabimi' => 'Nuk u gjet.'], 404),
     };
     exit;
@@ -140,6 +142,14 @@ function ndrysho_porosine(int $id, int $hapi, ?string $arrin, ?string $shenimi):
 
 /* --------------------------------------------------------------- Admini */
 
+/** Hyrja e vlefshme e adminit nga telefoni, ose null. Ndryshimi i fjalëkalimit i nxjerr jashtë të gjithë telefonat. */
+function admin_token(): ?string
+{
+    if (!preg_match('/^Bearer ([a-f0-9]{64})$/', $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '', $m)) return null;
+    $h = hash('sha256', $m[1]);
+    return pyet('SELECT 1 FROM tokenat WHERE token=? AND shenja=? AND perdorur>?', [$h, shenja_adminit(), time() - 60 * 86400])->fetchColumn() ? $h : null;
+}
+
 function api_admin(string $r, bool $post): never
 {
     if ($r === '/hyr' && $post) {
@@ -151,10 +161,8 @@ function api_admin(string $r, bool $post): never
         pyet('INSERT INTO tokenat VALUES (?,?,?)', [hash('sha256', $t), shenja_adminit(), time()]);
         json(['ok' => true, 'token' => $t]);
     }
-    preg_match('/^Bearer ([a-f0-9]{64})$/', $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '', $m);
-    $h = isset($m[1]) ? hash('sha256', $m[1]) : '';
-    // Ndryshimi i fjalëkalimit i nxjerr jashtë të gjithë telefonat
-    if ($h === '' || !pyet('SELECT 1 FROM tokenat WHERE token=? AND shenja=? AND perdorur>?', [$h, shenja_adminit(), time() - 60 * 86400])->fetchColumn()) json(['ok' => false, 'gabimi' => 'Duhet të hyni përsëri.'], 401);
+    $h = admin_token();
+    if (!$h) json(['ok' => false, 'gabimi' => 'Duhet të hyni përsëri.'], 401);
     pyet('UPDATE tokenat SET perdorur=? WHERE token=?', [time(), $h]);
     $i = fn(string $k): ?int => isset($_POST[$k]) && is_numeric($_POST[$k]) ? max(0, min(9999999, (int) $_POST[$k])) : null;
 

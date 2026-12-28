@@ -49,7 +49,7 @@ class EkraniRuajtura extends StatelessWidget {
                   child: Column(children: [
                     for (final (i, k) in g.kerkimet.indexed) _kerkimi(context, g, i, k),
                   ]))),
-          Padding(padding: const EdgeInsets.fromLTRB(34, 12, 34, 0), child: Text('Kur e hapni aplikacionin, kontrollojmë nëse kanë dalë vetura të reja.', style: shkrim(m: 15, c: N.hiri))),
+          Padding(padding: const EdgeInsets.fromLTRB(34, 12, 34, 0), child: Text(g.njoftohet ? 'Ju njoftojmë kur dalin vetura të reja ose kur bie çmimi.' : 'Kur e hapni aplikacionin, kontrollojmë nëse kanë dalë vetura të reja.', style: shkrim(m: 15, c: N.hiri))),
         ],
       ]),
     );

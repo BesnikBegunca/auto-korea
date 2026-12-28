@@ -4,10 +4,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'api.dart';
+import 'ekranet/admin.dart';
 import 'ekranet/kerko.dart';
 import 'ekranet/porosia.dart';
 import 'ekranet/ruajtura.dart';
 import 'ekranet/une.dart';
+import 'ekranet/vetura.dart';
 import 'ekranet/zbulo.dart';
 import 'gjendja.dart';
 import 'pamja.dart';
@@ -17,7 +19,32 @@ Future<void> main() async {
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   final g = await Gjendja.hap(Api());
   runApp(Aplikacioni(g));
+  WidgetsBinding.instance.addPostFrameCallback((_) => g.lidhNjoftimet((p) => hapNjoftimin(g, p)));
   g.rifresko();
+}
+
+final _navigatori = GlobalKey<NavigatorState>();
+final _korniza = GlobalKey<KornizaState>();
+
+/// Prekja e një njoftimi të çon te vendi i vet.
+void hapNjoftimin(Gjendja g, Harta p) {
+  final n = _navigatori.currentState;
+  if (n == null) return;
+  n.popUntil((r) => r.isFirst);
+  switch (p['lloji']) {
+    case 'kerkesa':
+      n.push(faqe<void>(const EkraniAdmin()));
+    case 'vetura' when p['id'] is int:
+      final id = p['id'] as int;
+      final e = g.ruajtura.map((r) => Vetura(r['vetura'] as Harta)).where((v) => v.id == id).firstOrNull;
+      n.push(faqe<void>(EkraniVetura(e ?? Vetura({'id': id, 'emri': 'Vetura'}))));
+    case 'porosia':
+      _korniza.currentState?.shko(2);
+      g.rifreskoPorosine();
+    default:
+      _korniza.currentState?.shko(1);
+      g.kontrolloKerkimet();
+  }
 }
 
 class Aplikacioni extends StatelessWidget {
@@ -29,13 +56,14 @@ class Aplikacioni extends StatelessWidget {
         g: g,
         child: MaterialApp(
           title: 'Auto Korea',
+          navigatorKey: _navigatori,
           debugShowCheckedModeBanner: false,
           theme: tema(),
           locale: const Locale('sq'),
           supportedLocales: const [Locale('sq'), Locale('en')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           builder: (c, w) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: MediaQuery.textScalerOf(c).clamp(maxScaleFactor: 1.3)), child: w!),
-          home: fillimi ?? const Korniza(),
+          home: fillimi ?? Korniza(key: _korniza),
         ),
       );
 }
@@ -67,9 +95,12 @@ class KornizaState extends State<Korniza> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState s) {
-    if (s == AppLifecycleState.resumed && DateTime.now().difference(_fundit).inMinutes >= 10) {
+    if (s != AppLifecycleState.resumed) return;
+    if (DateTime.now().difference(_fundit).inMinutes >= 10) {
       _fundit = DateTime.now();
       Me.lexo(context).rifresko();
+    } else {
+      Me.lexo(context).shikoNjoftimet(); // ndoshta u ndezën te Cilësimet
     }
   }
 

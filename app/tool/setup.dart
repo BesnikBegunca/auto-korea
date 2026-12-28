@@ -29,6 +29,8 @@ void main() {
         .replaceFirst(RegExp(r'<key>CFBundleDisplayName</key>\s*<string>[^<]*</string>'), '<key>CFBundleDisplayName</key>\n\t<string>Auto Korea</string>')
         .replaceFirst(RegExp(r'<key>CFBundleDevelopmentRegion</key>\s*<string>[^<]*</string>'), '<key>CFBundleDevelopmentRegion</key>\n\t<string>sq</string>');
   });
+  // Njoftimet: kodi ynë në vend të atij të gatshmit.
+  File('tool/ios/AppDelegate.swift').copySync('ios/Runner/AppDelegate.swift');
   // Vetëm iPhone.
   edit('ios/Runner.xcodeproj/project.pbxproj', (s) => s.replaceAll('TARGETED_DEVICE_FAMILY = "1,2";', 'TARGETED_DEVICE_FAMILY = 1;'));
 }

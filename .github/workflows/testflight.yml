@@ -68,14 +68,26 @@ jobs:
           xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release -destination 'generic/platform=iOS' \
             -archivePath build/Runner.xcarchive DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" archive 2>&1 | tail -150 | tee -a ../r/log.txt
+          # Lejet (njoftimet) shënohen te arkivi me nënshkrim të përkohshëm; Apple e ndërron te eksporti
+          A=build/Runner.xcarchive/Products/Applications/Runner.app
+          find "$A/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -exec codesign -f -s - {} \;
+          codesign -f -s - --entitlements tool/ios/Runner.entitlements --generate-entitlement-der "$A" 2>&1 | tee -a ../r/log.txt
       - name: Dërgo në TestFlight
         working-directory: app
         run: |
           set -o pipefail
           sed "s/__TEAM_ID__/$TEAM/" ../ci/ExportOptions.plist > build/ExportOptions.plist && plutil -lint build/ExportOptions.plist
-          xcodebuild -exportArchive -archivePath build/Runner.xcarchive -exportOptionsPlist build/ExportOptions.plist -exportPath build/export \
-            -allowProvisioningUpdates -authenticationKeyPath "$HOME/private_keys/AuthKey_${KID}.p8" \
-            -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS" 2>&1 | tee -a ../r/log.txt
+          eksporto() {
+            xcodebuild -exportArchive -archivePath build/Runner.xcarchive -exportOptionsPlist "$1" -exportPath "$2" \
+              -allowProvisioningUpdates -authenticationKeyPath "$HOME/private_keys/AuthKey_${KID}.p8" \
+              -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS" 2>&1 | tail -60 | tee -a ../r/log.txt
+          }
+          # Së pari provohet se paketa e nënshkruar i ka njoftimet; pastaj dërgohet
+          sed 's/<string>upload</<string>export</' build/ExportOptions.plist > build/Prova.plist
+          eksporto build/Prova.plist build/prova
+          (cd build/prova && unzip -q *.ipa && codesign -d --entitlements - --xml Payload/Runner.app 2>/dev/null | plutil -p - | tee e.txt) | tee -a ../r/log.txt
+          grep -q '"aps-environment" => "production"' build/prova/e.txt || { echo "MUNGOJNE NJOFTIMET te paketa" | tee -a ../r/log.txt; exit 1; }
+          eksporto build/ExportOptions.plist build/export
       - if: always()
         run: rm -rf "$HOME/private_keys"; bash ci/raporti.sh ndertimi "${{ github.token }}"
 

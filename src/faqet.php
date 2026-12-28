@@ -14,10 +14,13 @@ function filtrat_nga_url(): array
 
 const FILTRAT = ['marka', 'modeli', 'karburanti', 'motori', 'viti', 'viti_deri', 'km_nga', 'km', 'cmimi_nga', 'cmimi'];
 
-function filtrat_live(): array
+function filtrat_live(): array { return filtrat_e_paster($_GET); }
+
+/** Vetëm filtrat që i njeh burimi, me vlera të vlefshme. */
+function filtrat_e_paster(array $nga): array
 {
     $f = [];
-    foreach (FILTRAT as $k) $f[$k] = is_string($_GET[$k] ?? null) ? mb_substr($_GET[$k], 0, 40) : '';
+    foreach (FILTRAT as $k) $f[$k] = is_string($nga[$k] ?? null) ? mb_substr($nga[$k], 0, 40) : '';
     foreach (['viti', 'viti_deri', 'km_nga', 'km', 'cmimi_nga', 'cmimi'] as $k) $f[$k] = preg_match('/^\d{1,7}$/', $f[$k]) ? $f[$k] : '';
     if (!isset(modelet()[$f['marka']])) $f['marka'] = $f['modeli'] = '';
     if ($f['modeli'] !== '' && !in_array($f['modeli'], modelet()[$f['marka']], true)) $f['modeli'] = '';
@@ -145,6 +148,7 @@ function ruaj_kerkesen(bool $nga_app = false): never
     if (!kufizo('kerkesa', 6, 3600)) json(['ok' => false, 'gabimi' => 'Keni dërguar disa kërkesa. Na shkruani në WhatsApp.'], 429);
     pyet('INSERT INTO kerkesat (emri,telefoni,mesazhi,lloji,vetura_id,vetura_emri,vetura_cmimi) VALUES (?,?,?,?,?,?,?)',
         [$emri, $tel, $mes, $lloji, $v['id'] ?? null, $v['emri'] ?? '', $v['cmimi'] ?? null]);
+    njofto_adminin($emri, $v['emri'] ?? '', $mes, $lloji);
     $t = $v ? "Përshëndetje, jam $emri. Jam i interesuar për " . $v['emri'] . ' ' . $v['viti'] . ': ' . adresa_baze() . lidhja($v) : "Përshëndetje, jam $emri. $mes";
     json(['ok' => true, 'wa' => wa($t)]);
 }

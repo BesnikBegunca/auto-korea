@@ -351,7 +351,7 @@ class _EkraniCmimiState extends State<EkraniCmimi> {
                   _s = i;
                   _ruajt = false;
                 }))),
-            Padding(padding: const EdgeInsets.fromLTRB(24, 14, 24, 20), child: Text('Kush e ka ruajtur këtë veturë, e sheh çmimin e ri kur e hap aplikacionin.', style: shkrim(m: 15, c: N.hiri))),
+            Padding(padding: const EdgeInsets.fromLTRB(24, 14, 24, 20), child: Text('Kush e ka ruajtur këtë veturë, njoftohet kur i bie çmimi.', style: shkrim(m: 15, c: N.hiri))),
           ])),
           SafeArea(top: false, minimum: const EdgeInsets.only(bottom: 16), child: Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 0), child: Butoni(_ruajt ? 'U ruajt' : 'Ruaj çmimin', _ruajt ? null : _ruaj, pret: _pret))),
         ]),

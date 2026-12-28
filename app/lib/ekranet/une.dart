@@ -54,6 +54,7 @@ class EkraniUne extends StatelessWidget {
       grupi([
         (CupertinoIcons.cube_box, 'Porosia ime', g.porosia == null ? 'Shto kodin' : g.hapat[(g.porosia!['hapi'] as int).clamp(0, 4)], () => k?.shko(2)),
         (CupertinoIcons.heart, 'Të ruajturat', '${g.ruajtura.length}', () => k?.shko(1)),
+        if (g.njoftimet != null) (CupertinoIcons.bell, 'Njoftimet', g.njoftohet ? 'Ndezur' : 'Fikur', g.ndrroNjoftimet),
       ]),
       grupi([
         (CupertinoIcons.checkmark_shield, 'Garancioni', '2.000 km ose 30 ditë', () => hap('${Api.baza}/garancioni')),

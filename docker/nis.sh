@@ -9,4 +9,6 @@ mkdir -p "$DATA_DIR"
 chown -R www-data:www-data "$DATA_DIR"
 # Raportet që mungojnë merren një nga një, në prapavijë
 (sleep 20; su -s /bin/sh www-data -c 'php /var/www/src/mblidh.php') &
+# Njoftimet; nëse ndalet, niset përsëri
+(sleep 5; while true; do su -s /bin/sh www-data -c 'php /var/www/src/punetori.php' || true; sleep 5; done) &
 exec apache2-foreground

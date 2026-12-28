@@ -124,7 +124,7 @@ class _EkraniRezultatetState extends State<EkraniRezultatet> {
                               Expanded(
                                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                 Text('Ruaje këtë kërkim', style: shkrim(w: t7)),
-                                Text('E sheh te Ruajtura kur dalin të reja', style: shkrim(m: 15, c: N.hiri)),
+                                Text(g.njoftimet == null || g.njoftimet == 'ndaluar' ? 'E sheh te Ruajtura kur dalin të reja' : 'Ju njoftojmë kur dalin të reja', style: shkrim(m: 15, c: N.hiri)),
                               ])),
                               Celesi(g.kerkimIRuajtur(f), (_) => g.ndrroKerkimin(f, _l), etiketa: 'Ruaje këtë kërkim'),
                             ]))),
