@@ -56,8 +56,8 @@ class ApiProve extends Api {
 }
 
 class UraProve extends UraNjoftimeve {
-  UraProve(this.gj);
-  String gj;
+  UraProve([this.gj]);
+  String? gj;
   int pyetje = 0;
   @override
   Future<String?> gjendja() async => gj;
@@ -100,7 +100,7 @@ void main() {
     addTearDown(t.view.reset);
     addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
     SharedPreferences.setMockInitialValues({});
-    final g = Gjendja(ApiProve(), await SharedPreferences.getInstance(), sekretet: null, ura: ura);
+    final g = Gjendja(ApiProve(), await SharedPreferences.getInstance(), sekretet: null, ura: ura ?? UraProve());
     await g.lexo();
     g.token = token;
     if (plot) {
