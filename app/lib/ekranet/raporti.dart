@@ -19,9 +19,10 @@ class _EkraniRaportiState extends State<EkraniRaporti> {
   Widget build(BuildContext context) {
     final r = widget.r, per = (r['permbledhja'] as List).cast<Harta>(), pj = (r['pjeset'] as List).cast<Harta>(), ko = (r['kontrolli'] as List).cast<Harta>(), foto = [for (final f in r['foto'] as List? ?? []) '$f'];
     Widget kuti(Widget w, {EdgeInsets pad = const EdgeInsets.all(18)}) => Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 0), child: Karta(pad: pad, child: w));
-    return Scaffold(
-      body: ListView(padding: EdgeInsets.only(bottom: 40 + MediaQuery.paddingOf(context).bottom), children: [
-        TitullFaqe('Raporti', djathtas: ButoniPdf(widget.v, r, rrethi: true)),
+    return FaqeMePrapa(
+      djathtas: ButoniPdf(widget.v, r, rrethi: true),
+      child: ListView(padding: EdgeInsets.only(top: FaqeMePrapa.lart(context) - 8, bottom: 40 + MediaQuery.paddingOf(context).bottom), children: [
+        const TitullFaqe('Raporti', kthehu: false),
         Padding(padding: const EdgeInsets.fromLTRB(20, 6, 20, 6), child: Text('${widget.v.emri}. Kontrolluar në Kore${'${r['data'] ?? ''}'.isEmpty ? '' : ' më ${r['data']}'}, i përkthyer nga raporti origjinal.', style: shkrim(c: N.teksti))),
         kuti(
             Column(children: [

@@ -94,13 +94,14 @@ class _EkraniRezultatetState extends State<EkraniRezultatet> {
   @override
   Widget build(BuildContext context) {
     final g = Me.of(context), cipat = f.cipat(g), bosh = _faqja > 0 && _l.isEmpty;
-    return Scaffold(
-      body: CustomScrollView(controller: _s, slivers: [
+    return FaqeMePrapa(
+      djathtas: Rrethi(CupertinoIcons.slider_horizontal_3, 'Ndrysho filtrat', _filtrat),
+      child: CustomScrollView(controller: _s, slivers: [
         SliverToBoxAdapter(
-            child: SafeArea(
-                bottom: false,
+            child: Padding(
+                padding: EdgeInsets.only(top: FaqeMePrapa.lart(context) - 8),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  TitullFaqe(f.titulli(g), djathtas: Rrethi(CupertinoIcons.slider_horizontal_3, 'Ndrysho filtrat', _filtrat)),
+                  TitullFaqe(f.titulli(g), kthehu: false),
                   if (_faqja > 0 && !bosh) Padding(padding: const EdgeInsets.fromLTRB(20, 4, 20, 0), child: Text(_sakte ? (_sa == 1 ? '1 veturë' : '${numri(_sa)} vetura') : 'Mbi ${numri(_sa)} shpallje', style: shkrim(c: N.teksti))),
                   if (cipat.isNotEmpty)
                     Padding(

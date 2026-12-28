@@ -394,3 +394,19 @@ class TitullFaqe extends StatelessWidget {
         ]),
       );
 }
+
+/// Faqe që rrëshqet, me "Prapa" gjithmonë në ekran, nën orën e telefonit.
+class FaqeMePrapa extends StatelessWidget {
+  const FaqeMePrapa({super.key, required this.child, this.djathtas});
+  final Widget child;
+  final Widget? djathtas;
+
+  /// Vendi që i duhet butonave sipër titullit.
+  static double lart(BuildContext c) => MediaQuery.paddingOf(c).top + 68;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+          body: Stack(children: [
+        child,
+        Positioned(top: MediaQuery.paddingOf(context).top + 8, left: 20, right: 20, child: Row(children: [Rrethi(CupertinoIcons.chevron_back, 'Prapa', () => Navigator.maybePop(context)), const Spacer(), if (djathtas != null) djathtas!])),
+      ]));
+}

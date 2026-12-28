@@ -237,6 +237,29 @@ void main() {
     }
   });
 
+  testWidgets('Prapa është nën orën dhe punon kudo', (t) async {
+    final ekranet = <Widget>[
+      EkraniRezultatet(Filtrat({'cmimi': '15000'})),
+      EkraniVetura(fillestare()),
+      EkraniRaporti(fillestare(), te('raporti-4')['raporti'] as Harta),
+      EkraniCmimi(te('vetura-1')['vetura'] as Harta),
+      const EkraniAdmin(),
+    ];
+    for (final (i, e) in ekranet.indexed) {
+      await t.pumpWidget(const SizedBox());
+      await hap(t, w: Builder(builder: (c) => Center(child: TextButton(onPressed: () => Navigator.push(c, faqe<void>(e)), child: const Text('hape')))), plot: false, token: i == 4 ? 'x' : null);
+      await t.tap(find.text('hape'));
+      for (var k = 0; k < 4; k++) await t.pump(const Duration(milliseconds: 400));
+      if (i == 0 || i == 2) await rreshqit(t, 500); // mbetet edhe kur zbresim
+      final b = find.byIcon(CupertinoIcons.chevron_back).hitTestable();
+      expect(b, findsOneWidget, reason: '$e');
+      expect(t.getTopLeft(find.ancestor(of: b, matching: find.byType(Rrethi))).dy, greaterThanOrEqualTo(59), reason: '$e');
+      await t.tap(b);
+      for (var k = 0; k < 4; k++) await t.pump(const Duration(milliseconds: 400));
+      expect(find.text('hape').hitTestable(), findsOneWidget, reason: 'kthimi nga $e');
+    }
+  });
+
   testWidgets('pdf', (t) async {
     final g = await hap(t, plot: false);
     await t.runAsync(() async {
