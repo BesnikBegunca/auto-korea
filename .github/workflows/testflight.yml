@@ -71,7 +71,7 @@ jobs:
           # Lejet (njoftimet) shënohen te arkivi me nënshkrim të përkohshëm; Apple e ndërron te eksporti
           A=build/Runner.xcarchive/Products/Applications/Runner.app
           find "$A/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -exec codesign -f -s - {} \;
-          codesign -f -s - --entitlements tool/ios/Runner.entitlements --generate-entitlement-der "$A" 2>&1 | tee -a ../r/log.txt
+          codesign -f -s - --entitlements tool/iphone/Runner.entitlements --generate-entitlement-der "$A" 2>&1 | tee -a ../r/log.txt
       - name: Dërgo në TestFlight
         working-directory: app
         run: |
