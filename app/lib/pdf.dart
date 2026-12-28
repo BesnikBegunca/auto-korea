@@ -9,6 +9,9 @@ import 'gjendja.dart';
 const _ink = PdfColor.fromInt(0xFF151619), _hiri = PdfColor.fromInt(0xFF565A63), _vija = PdfColor.fromInt(0xFFDDDFE4), _toka = PdfColor.fromInt(0xFFF1F2F4), _amber = PdfColor.fromInt(0xFFFFB547);
 const _gjelb = PdfColor.fromInt(0xFF14593A), _gjelbC = PdfColor.fromInt(0xFFDDEFE4), _kuq = PdfColor.fromInt(0xFFA3240F), _kuqC = PdfColor.fromInt(0xFFFBE4DE), _amberC = PdfColor.fromInt(0xFFFFE3B3), _amberT = PdfColor.fromInt(0xFF4A3000);
 
+/// Pjesë që nuk ndahet mes dy faqeve.
+pw.Widget bashke(List<pw.Widget> l) => pw.Inseparable(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: l));
+
 String emriPdf(Vetura v) => 'Auto-Korea-${'${v.emri}-${v.viti}'.replaceAll('ë', 'e').replaceAll('ç', 'c').replaceAll(RegExp(r'[^A-Za-z0-9.]+'), '-')}.pdf';
 
 /// Vetura në letër A4: fotot, çmimi, të dhënat, raporti teknik, pajisjet dhe linku me QR.
@@ -115,20 +118,21 @@ Future<Uint8List> pdfVetura(Vetura v, Harta? r, Gjendja g) async {
         kuti(pw.Row(children: [pw.Expanded(child: pw.Text('Raporti për këtë veturë ende nuk është publikuar. Kërkojeni te Auto Korea, ${g.telefoni}.', style: t(11)))])),
       ],
       if ((j['opsionet'] as List? ?? []).isNotEmpty) ...[
-        titulli('Pajisjet'),
-        for (final o in j['opsionet'] as List)
-          pw.Padding(
+        for (final (i, o) in (j['opsionet'] as List).indexed)
+          bashke([if (i == 0) titulli('Pajisjet'), pw.Padding(
               padding: const pw.EdgeInsets.only(bottom: 9),
-              child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [pw.SizedBox(width: 104, child: pw.Text('${o['emri']}', style: t(11, f: f7))), pw.Expanded(child: pw.Text((o['zerat'] as List).join(', '), style: t(11)))])),
+              child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [pw.SizedBox(width: 104, child: pw.Text('${o['emri']}', style: t(11, f: f7))), pw.Expanded(child: pw.Text((o['zerat'] as List).join(', '), style: t(11)))]))]),
       ],
+      bashke([
       titulli('Në çmim përfshihet'),
       pw.Text('Inspektimi i veturës, transporti nga Korea në Durrës dhe nga Durrësi në Prishtinë, si dhe taksat shtesë të porteve.', style: t(11)),
       pw.SizedBox(height: 5),
       pw.Text('Dogana është e përafërt. Llogaritet sipas vlerës së automjetit dhe rregullores së Doganës së Kosovës.', style: t(10, c: _hiri)),
+      ]),
       if (fotot.length > 1) ...[
         pw.NewPage(),
-        pw.Padding(padding: const pw.EdgeInsets.only(bottom: 10), child: pw.Text('Fotot', style: t(16, f: fa))),
-        ...rrjeti([for (final f in fotot.skip(1)) pamja(f, (gjer - 8) / 2, (gjer - 8) / 2 * .6)], 2),
+        // 10 foto në faqe
+        ...rrjeti([for (final f in fotot.skip(1)) pamja(f, (gjer - 8) / 2, 133)], 2),
       ],
     ],
   ));
@@ -166,17 +170,15 @@ List<pw.Widget> _raporti(Harta r, List<Harta> pj, List<pw.ImageProvider> foto, p
           ]),
           p: 16),
     ],
-    titulli('Kontrolli i detajuar'),
-    for (final k in (r['kontrolli'] as List).cast<Harta>()) ...[
-      // Titulli mbahet bashkë me rreshtin e parë
-      ..._sistemi(k, t, f6, f7),
-    ],
-    if (foto.isNotEmpty) ...[titulli('Fotot e kontrollit'), ...rrjeti([for (final f in foto) pamja(f, (gjer - 8) / 2, (gjer - 8) / 2 * .72)], 2)],
-    titulli('Dokumenti'),
+    for (final (i, k) in (r['kontrolli'] as List).cast<Harta>().indexed) bashke([if (i == 0) titulli('Kontrolli i detajuar'), ..._sistemi(k, t, f6, f7)]),
+    if (foto.isNotEmpty) bashke([titulli('Fotot e kontrollit'), ...rrjeti([for (final f in foto.take(4)) pamja(f, (gjer - 8) / 2, (gjer - 8) / 2 * .72)], 2)]),
+    bashke([
+      titulli('Dokumenti'),
     for (final (k, x) in id) pw.Padding(padding: const pw.EdgeInsets.only(bottom: 5), child: pw.Row(children: [pw.SizedBox(width: 130, child: pw.Text(k, style: t(11, c: _hiri))), pw.Expanded(child: pw.Text('$x', style: t(11, f: f6)))])),
     if ('${r['shenimi'] ?? ''}'.isNotEmpty) pw.Padding(padding: const pw.EdgeInsets.only(top: 5), child: pw.Text('Shënim i kontrolluesit: ${r['shenimi']}', style: t(11))),
     pw.SizedBox(height: 7),
     pw.Text('Sipas rregullave koreane, ndërrimi i haubës, krahut ose derës quhet riparim i thjeshtë. Aksident quhet vetëm kur preket struktura.', style: t(10, c: _hiri)),
+    ]),
   ];
 }
 
@@ -190,8 +192,9 @@ List<pw.Widget> _sistemi(Harta k, pw.TextStyle Function(double, {pw.Font? f, Pdf
     for (var i = 0; i < z.length; i += 2) pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [pw.Expanded(child: rreshti(z[i])), pw.SizedBox(width: 22), pw.Expanded(child: i + 1 < z.length ? rreshti(z[i + 1]) : pw.SizedBox())]),
   ];
   return [
-    pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [pw.Text('${k['emri']}', style: t(12, f: f7)), pw.SizedBox(height: 2), if (rreshtat.isNotEmpty) rreshtat.first]),
-    ...rreshtat.skip(1),
+    pw.Text('${k['emri']}', style: t(12, f: f7)),
+    pw.SizedBox(height: 2),
+    ...rreshtat,
     pw.SizedBox(height: 11),
   ];
 }
