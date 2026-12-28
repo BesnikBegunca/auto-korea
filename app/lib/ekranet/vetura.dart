@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../api.dart';
 import '../pamja.dart';
+import 'butoni_pdf.dart';
 import 'formulari.dart';
 import 'raporti.dart';
 
@@ -108,6 +109,8 @@ class _EkraniVeturaState extends State<EkraniVetura> {
                         ? () => Navigator.push(context, faqe(EkraniRaporti(v, _raporti!)))
                         : (_raportiPret ? null : () => hapLidhjen(context, g.wa('Përshëndetje, dua raportin për ${v.emri}: ${j['lidhja'] ?? ''}'))),
                   ),
+                  const SizedBox(height: 10),
+                  ButoniPdf(v, _raporti, gati: _plote && !_raportiPret),
                   const SizedBox(height: 10),
                   if (!shitur) Kestet(v.cmimi, g.norma),
                   for (final o in j['opsionet'] as List? ?? []) _Opsionet(o as Harta),

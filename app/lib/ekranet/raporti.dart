@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../api.dart';
 import '../pamja.dart';
+import 'butoni_pdf.dart';
 
 class EkraniRaporti extends StatefulWidget {
   const EkraniRaporti(this.v, this.r, {super.key});
@@ -20,7 +21,7 @@ class _EkraniRaportiState extends State<EkraniRaporti> {
     Widget kuti(Widget w, {EdgeInsets pad = const EdgeInsets.all(18)}) => Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 0), child: Karta(pad: pad, child: w));
     return Scaffold(
       body: ListView(padding: EdgeInsets.only(bottom: 40 + MediaQuery.paddingOf(context).bottom), children: [
-        const TitullFaqe('Raporti'),
+        TitullFaqe('Raporti', djathtas: ButoniPdf(widget.v, r, rrethi: true)),
         Padding(padding: const EdgeInsets.fromLTRB(20, 6, 20, 6), child: Text('${widget.v.emri}. Kontrolluar në Kore${'${r['data'] ?? ''}'.isEmpty ? '' : ' më ${r['data']}'}, i përkthyer nga raporti origjinal.', style: shkrim(c: N.teksti))),
         kuti(
             Column(children: [
@@ -104,18 +105,18 @@ class _EkraniRaportiState extends State<EkraniRaporti> {
 class VizatimiVetures extends CustomPainter {
   VizatimiVetures(this.prekur);
   final Set<String> prekur;
-  static const _tjera = {
+  static const tjera = {
     'M62 34 Q120 8 178 34 L174 48 Q120 28 66 48 Z': Colors.white,
     'M70 134 Q120 120 170 134 L160 176 Q120 168 80 176 Z': N.vija,
     'M80 288 Q120 294 160 288 L168 322 Q120 332 72 322 Z': N.vija,
     'M60 392 Q120 406 180 392 L176 408 Q120 424 64 408 Z': Colors.white,
   };
-  static const _mes = {
+  static const mes = {
     'hood': 'M74 52 Q120 36 166 52 L170 128 Q120 114 70 128 Z',
     'roofPanel': 'M80 182 Q120 174 160 182 L160 282 Q120 288 80 282 Z',
     'trunkLead': 'M72 328 Q120 338 168 328 L166 388 Q120 398 74 388 Z',
   };
-  static const _anet = {
+  static const anet = {
     'frontFender': 'M58 52 L70 54 L66 128 L50 130 Q46 84 58 52 Z',
     'frontDoor': 'M50 136 L66 134 L75 180 L75 226 L50 226 Z',
     'rearDoor': 'M50 232 L75 232 L75 284 L68 312 L50 312 Z',
@@ -154,9 +155,9 @@ class VizatimiVetures extends CustomPainter {
       ..drawPath(p, Paint()..color = k)
       ..drawPath(p, vija);
     Color k(String id) => prekur.contains(id) ? N.amber : Colors.white;
-    _tjera.forEach((d, ng) => v(rruga(d), ng));
-    _mes.forEach((id, d) => v(rruga(d), k(id)));
-    _anet.forEach((id, d) {
+    tjera.forEach((d, ng) => v(rruga(d), ng));
+    mes.forEach((id, d) => v(rruga(d), k(id)));
+    anet.forEach((id, d) {
       v(rruga(d), k('${id}Left'));
       v(rruga(d, pasqyre: true), k('${id}Right'));
     });

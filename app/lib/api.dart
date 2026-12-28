@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -33,6 +34,16 @@ class Api {
       throw ApiGabim('Serveri nuk u përgjigj si duhet. Provoni përsëri.');
     } catch (_) {
       throw ApiGabim('Nuk ka lidhje. Kontrolloni internetin dhe provoni përsëri.');
+    }
+  }
+
+  /// Bajtet e një fotoje, ose null kur ajo nuk hapet.
+  Future<Uint8List?> foto(String url) async {
+    try {
+      final r = await _klienti.get(Uri.parse(url)).timeout(const Duration(seconds: 20));
+      return r.statusCode == 200 && '${r.headers['content-type']}'.startsWith('image/') ? r.bodyBytes : null;
+    } catch (_) {
+      return null;
     }
   }
 }

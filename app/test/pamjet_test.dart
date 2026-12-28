@@ -12,6 +12,7 @@ import 'package:autokorea/ekranet/vetura.dart';
 import 'package:autokorea/gjendja.dart';
 import 'package:autokorea/main.dart';
 import 'package:autokorea/pamja.dart';
+import 'package:autokorea/pdf.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -23,6 +24,13 @@ Harta te(String f) => jsonDecode(File('test/te_dhena/$f.json').readAsStringSync(
 
 class ApiProve extends Api {
   final List<(String, Object?)> thirrjet = [];
+  @override
+  Future<Uint8List?> foto(String url) async {
+    if (url.contains('_007')) return null; // një foto që nuk hapet
+    final f = File('test/foto/${RegExp(r'\d{8}').firstMatch(url)?[0]}.jpg');
+    return (f.existsSync() ? f : File('test/foto/tjeter.jpg')).readAsBytesSync();
+  }
+
   @override
   Future<Harta> thirr(String rruga, {Map<String, String>? pyetja, Harta? trupi, String? token}) async {
     thirrjet.add((rruga, trupi ?? pyetja));
@@ -229,7 +237,22 @@ void main() {
     }
   });
 
+  testWidgets('pdf', (t) async {
+    final g = await hap(t, plot: false);
+    await t.runAsync(() async {
+      final v = Vetura(te('vetura-1')['vetura'] as Harta);
+      for (final (emri, r) in [('me-raport', te('raporti-4')['raporti'] as Harta), ('pa-raport', null)]) {
+        final b = await pdfVetura(v, r, g);
+        expect(String.fromCharCodes(b.take(5)), '%PDF-');
+        final f = File('build/pamje/$emri.pdf');
+        await f.create(recursive: true);
+        await f.writeAsBytes(b);
+      }
+    });
+  });
+
   test('llogaritjet', () {
+    expect(emriPdf(Vetura({'emri': 'BMW X5 xDrive 30d M Sport package', 'viti': 2018})), 'Auto-Korea-BMW-X5-xDrive-30d-M-Sport-package-2018.pdf');
     expect(numri(1234567), '1.234.567');
     expect(numri(999), '999');
     expect(kesti(20720, 8, 60).round(), 417);
