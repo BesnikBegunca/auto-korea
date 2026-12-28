@@ -1,9 +1,10 @@
 """App Store Connect për Auto Korea.
 
   python3 asc.py pergatit          regjistron bundle ID-në dhe kontrollon që aplikacioni është hapur
-  python3 asc.py shpernda <numri>  pret build-in, e vë te grupi "Prova" dhe e dërgon te kontrolli beta i Apple-it
+  python3 asc.py shpernda <numri>  pret derisa build-i të jetë gati për testuesit e brendshëm
+  python3 asc.py jashte <numri>    grupi "Prova" me lidhje publike, pas kontrollit beta të Apple-it
 
-Mjedisi: KID, ISS, P8.
+Mjedisi: KID, ISS, P8. Testuesit e brendshëm (grupi "Ekipi") i merr vetvetiu çdo build.
 """
 import json
 import os
@@ -58,7 +59,7 @@ def pergatit():
     print("Aplikacioni ekziston. Gati për ndërtim.")
 
 
-def shpernda(numri):
+def prit(numri):
     app = aplikacioni()
     for _ in range(80):
         b = merr("/v1/builds", filter__app=app, filter__version=numri)
@@ -71,7 +72,17 @@ def shpernda(numri):
         time.sleep(30)
     else:
         sys.exit("Build-i nuk u përpunua me kohë.")
-    build = b[0]["id"]
+    return app, b[0]["id"]
+
+
+def shpernda(numri):
+    app, build = prit(numri)
+    d = call("GET", f"/v1/builds/{build}/buildBetaDetail")["data"]["attributes"]
+    print("Gjendja e brendshme:", d.get("internalBuildState"))
+
+
+def jashte(numri):
+    app, build = prit(numri)
 
     g = [x for x in merr(f"/v1/apps/{app}/betaGroups", limit=50) if x["attributes"]["name"] == "Prova"]
     if not g:
@@ -107,4 +118,4 @@ def shpernda(numri):
 
 
 if __name__ == "__main__":
-    pergatit() if sys.argv[1] == "pergatit" else shpernda(sys.argv[2])
+    {"pergatit": lambda: pergatit(), "shpernda": lambda: shpernda(sys.argv[2]), "jashte": lambda: jashte(sys.argv[2])}[sys.argv[1]]()
