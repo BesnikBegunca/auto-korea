@@ -132,7 +132,7 @@ class _EkraniVeturaState extends State<EkraniVetura> {
                 Builder(
                     builder: (c) => Rrethi(CupertinoIcons.share, 'Shpërndaj', () {
                           final b = c.findRenderObject() as RenderBox?;
-                          Share.share('${v.emri}, ${euro(v.cmimi)} deri në Prishtinë\n${j['lidhja'] ?? Api.baza}', sharePositionOrigin: b == null ? null : b.localToGlobal(Offset.zero) & b.size);
+                          SharePlus.instance.share(ShareParams(text: '${v.emri}, ${euro(v.cmimi)} deri në Prishtinë\n${j['lidhja'] ?? Api.baza}', sharePositionOrigin: b == null ? null : b.localToGlobal(Offset.zero) & b.size));
                         })),
                 const SizedBox(width: 10),
                 Zemra(v),

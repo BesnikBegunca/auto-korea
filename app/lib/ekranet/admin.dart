@@ -274,7 +274,12 @@ class _EkraniCmimiState extends State<EkraniCmimi> {
   Future<void> _shkruaj() async {
     final k = TextEditingController(text: '$_c');
     final x = await flete<int>(context, 'Shkruaj çmimin', (c) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [const SizedBox(height: 12), Fusha('Çmimi deri në Prishtinë, €', k, lloji: TextInputType.number), const SizedBox(height: 16), Butoni('Vendose', () => Navigator.pop(c, int.tryParse(k.text.replaceAll(RegExp(r'\D'), ''))))]));
-    if (x != null && x >= 100 && mounted) setState(() => (_c, _ruajt) = (x, false));
+    if (x != null && x >= 100 && mounted) {
+      setState(() {
+        _c = x;
+        _ruajt = false;
+      });
+    }
   }
 
   Future<void> _ruaj() async {
@@ -282,7 +287,11 @@ class _EkraniCmimiState extends State<EkraniCmimi> {
     try {
       final j = await Me.lexo(context).admin('/veturat/${v.id}', trupi: {'cmimi': _c, 'statusi': _st[_s]});
       HapticFeedback.mediumImpact();
-      if (mounted) setState(() => (v, _ruajt) = (Vetura(j['vetura'] as Harta), true));
+      if (!mounted) return;
+      setState(() {
+        v = Vetura(j['vetura'] as Harta);
+        _ruajt = true;
+      });
     } on ApiGabim catch (e) {
       if (mounted) njofto(context, e.teksti);
     } finally {
@@ -338,7 +347,10 @@ class _EkraniCmimiState extends State<EkraniCmimi> {
                       if (v.dogana != null) ...[const Divider(height: 34, color: N.vija), Row(children: [Expanded(child: Text('Me doganë, përafërsisht', style: shkrim())), Text(euro(_c + v.dogana!), style: shkrim(w: t7))])],
                     ]))),
             Padding(padding: const EdgeInsets.fromLTRB(20, 24, 20, 12), child: Text('Statusi', style: titull(21))),
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Segmentet(const ['Aktive', 'Rezervuar', 'Shitur'], _s, (i) => setState(() => (_s, _ruajt) = (i, false)))),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Segmentet(const ['Aktive', 'Rezervuar', 'Shitur'], _s, (i) => setState(() {
+                  _s = i;
+                  _ruajt = false;
+                }))),
             Padding(padding: const EdgeInsets.fromLTRB(24, 14, 24, 20), child: Text('Kush e ka ruajtur këtë veturë, e sheh çmimin e ri kur e hap aplikacionin.', style: shkrim(m: 15, c: N.hiri))),
           ])),
           SafeArea(top: false, minimum: const EdgeInsets.only(bottom: 16), child: Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 0), child: Butoni(_ruajt ? 'U ruajt' : 'Ruaj çmimin', _ruajt ? null : _ruaj, pret: _pret))),

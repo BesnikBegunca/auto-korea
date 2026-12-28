@@ -1,0 +1,93 @@
+# Ndërton aplikacionin për iPhone dhe e dërgon në TestFlight.
+# Nis: shtyrje te dega "testflight", ose Actions → "iPhone → TestFlight" → Run workflow.
+# Sekretet (Settings → Secrets and variables → Actions): ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8
+name: iPhone → TestFlight
+on:
+  push:
+    branches: ["testflight"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: testflight
+env:
+  VERSIONI: "1.0.0"
+  KID: ${{ secrets.ASC_KEY_ID }}
+  ISS: ${{ secrets.ASC_ISSUER_ID }}
+jobs:
+  # Në Linux, që të mos harxhohen minutat e Mac-ut kur mungon diçka.
+  pergatit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: Testet
+        working-directory: app
+        run: flutter pub get && flutter analyze --no-fatal-infos --no-fatal-warnings && flutter test
+      - name: App Store Connect
+        env: { P8: "${{ secrets.ASC_KEY_P8 }}" }
+        run: |
+          mkdir -p r; set -o pipefail
+          { for v in KID ISS P8; do [ -n "${!v}" ] || { echo "MUNGON SEKRETI: $v"; exit 1; }; done
+            pip install -q 'pyjwt[crypto]' && python3 ci/asc.py pergatit; } 2>&1 | tee r/log.txt
+      - if: always()
+        run: bash ci/raporti.sh pergatit "${{ github.token }}"
+
+  ndertimi:
+    needs: pergatit
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    env: { TEAM: BZLY382S54 }
+    steps:
+      - name: Xcode 26 ose më i ri
+        run: |
+          X=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$X" ] || { echo "::error::S'ka Xcode 26+ në këtë Mac"; exit 1; }
+          sudo xcode-select -s "$X"; xcodebuild -version
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: Vendos çelësin
+        env: { P8: "${{ secrets.ASC_KEY_P8 }}" }
+        run: |
+          KID=$(printf '%s' "$KID" | tr -d '[:space:]'); ISS=$(printf '%s' "$ISS" | tr -d '[:space:]')
+          { echo "KID=$KID"; echo "ISS=$ISS"; } >> "$GITHUB_ENV"
+          mkdir -p "$HOME/private_keys" r; printf '%s\n' "$P8" | tr -d '\r' > "$HOME/private_keys/AuthKey_${KID}.p8"
+      - name: Ndërto
+        run: |
+          set -o pipefail
+          { cd app && flutter create --platforms=ios --org com.besnikbegunca --project-name autokorea . && dart run tool/setup.dart \
+            && flutter pub get && dart run flutter_launcher_icons \
+            && flutter build ios --release --no-codesign --build-name "$VERSIONI" --build-number "$GITHUB_RUN_NUMBER"; } 2>&1 | tee r/log.txt
+      - name: Arkivo (Apple e nënshkruan te eksporti)
+        working-directory: app
+        run: |
+          set -o pipefail
+          xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath build/Runner.xcarchive DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" archive 2>&1 | tail -150 | tee -a ../r/log.txt
+      - name: Dërgo në TestFlight
+        working-directory: app
+        run: |
+          set -o pipefail
+          sed "s/__TEAM_ID__/$TEAM/" ../ci/ExportOptions.plist > build/ExportOptions.plist && plutil -lint build/ExportOptions.plist
+          xcodebuild -exportArchive -archivePath build/Runner.xcarchive -exportOptionsPlist build/ExportOptions.plist -exportPath build/export \
+            -allowProvisioningUpdates -authenticationKeyPath "$HOME/private_keys/AuthKey_${KID}.p8" \
+            -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS" 2>&1 | tee -a ../r/log.txt
+      - if: always()
+        run: rm -rf "$HOME/private_keys"; bash ci/raporti.sh ndertimi "${{ github.token }}"
+
+  shpernda:
+    needs: ndertimi
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v5
+      - env: { P8: "${{ secrets.ASC_KEY_P8 }}" }
+        run: |
+          mkdir -p r; set -o pipefail
+          pip install -q 'pyjwt[crypto]' && python3 ci/asc.py shpernda "$GITHUB_RUN_NUMBER" 2>&1 | tee r/log.txt
+      - if: always()
+        run: bash ci/raporti.sh shpernda "${{ github.token }}"

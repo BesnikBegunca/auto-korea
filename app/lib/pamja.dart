@@ -62,7 +62,7 @@ class Foto extends StatelessWidget {
   Widget build(BuildContext context) {
     const bosh = ColoredBox(color: Color(0xFFE4E6EA), child: SizedBox.expand());
     if (url == null || url!.isEmpty) return bosh;
-    final p = fotoProve?.call(url!) ?? CachedNetworkImageProvider(fotoNe(url!, gjeresia));
+    final ImageProvider p = fotoProve != null ? fotoProve!(url!) : CachedNetworkImageProvider(fotoNe(url!, gjeresia));
     return Image(
       image: p,
       fit: fit,

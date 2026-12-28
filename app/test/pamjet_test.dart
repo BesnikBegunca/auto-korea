@@ -87,7 +87,7 @@ void main() {
     }
     await t.pumpWidget(RepaintBoundary(key: key, child: Aplikacioni(g, fillimi: w ?? Korniza(fillo: tab))));
     await t.runAsync(() async {
-      for (final f in [...foto.values, const AssetImage('assets/hero.jpg')]) await precacheImage(f, key.currentContext!);
+      for (final f in <ImageProvider>[...foto.values, const AssetImage('assets/hero.jpg')]) await precacheImage(f, key.currentContext!);
     });
     await t.pump(const Duration(milliseconds: 700));
     await t.pump(const Duration(milliseconds: 700));
