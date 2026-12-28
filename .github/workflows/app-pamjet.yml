@@ -21,7 +21,7 @@ jobs:
       - run: mkdir -p build/pamje && flutter --version > build/pamje/log.txt && flutter pub get 2>&1 | tee -a build/pamje/log.txt
       - run: set -o pipefail; flutter analyze --no-fatal-infos --no-fatal-warnings 2>&1 | tee -a build/pamje/log.txt
       - if: always()
-        run: set -o pipefail; flutter test --no-pub -r expanded 2>&1 | tee -a build/pamje/log.txt
+        run: set -o pipefail; timeout -k 10 240 flutter test --no-pub -r expanded 2>&1 | tee -a build/pamje/log.txt
       - name: Ruaj pamjet në degën "pamjet"
         if: always()
         run: |
