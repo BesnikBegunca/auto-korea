@@ -23,8 +23,9 @@ img{display:block;max-width:100%}button,input,select,textarea{font:inherit;color
 .koka{position:sticky;top:0;z-index:30;background:var(--i);color:#fff}
 .koka-r{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
 .logo{text-decoration:none;display:flex;flex-direction:column;line-height:1.15}.logo b{font-size:20px;font-stretch:122%;font-weight:800;letter-spacing:-.01em;white-space:nowrap}.logo span{font-size:13px;color:#B4B8C1}
-.nav-gj{display:none;align-items:center;gap:28px;font-weight:500}.nav-gj a:not(.btn){text-decoration:none;padding:10px 0;color:#C9CCD3}.nav-gj a:not(.btn):hover,.nav-gj [aria-current]{color:#fff!important}
-.nav-ng{display:flex;gap:10px}
+.nav-gj{display:none;align-items:center;gap:28px;font-weight:500}.nav-gj>a{text-decoration:none;padding:10px 0;color:#C9CCD3}.nav-gj>a:hover,.nav-gj [aria-current]{color:#fff!important}
+.nav-f{display:flex;align-items:center;gap:10px}.koka .btn-ik:not(.kryesor):hover{background:#3A3D44}
+.nav-ng{display:flex;gap:10px}@media(max-width:374px){.nav-ng{gap:6px}.koka-r{gap:8px}.koka .logo b{font-size:17px}.nav-ng .btn-ik{width:44px;height:44px}}
 .btn,.btn-v,.btn-b,.btn-k,.btn-t{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 20px;border-radius:13px;border:0;font-weight:650;text-decoration:none;white-space:nowrap;transition:background-color .15s,transform .15s;touch-action:manipulation}
 .btn{background:var(--a);color:var(--i)}.btn:hover{background:#FFC56E}.btn:active,.btn-v:active,.btn-ik:active{transform:scale(.97)}
 .btn-v{background:transparent;border:1.5px solid var(--v2)}.btn-v:hover{background:#fff}.btn-b{background:#fff;min-height:44px;padding:0 16px}

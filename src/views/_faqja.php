@@ -27,10 +27,11 @@
 <a href="/#procesi">Procesi</a>
 <a href="/garancioni"<?= $ku === '/garancioni' ? ' aria-current="page"' : '' ?>>Garancioni</a>
 <a href="/#kontakti">Kontakti</a>
-<a class="btn" href="<?= h(wa()) ?>"><?= h(cilesimi('telefoni')) ?></a>
+<span class="nav-f"><a class="btn" href="<?= h(wa()) ?>"><?= h(cilesimi('telefoni')) ?></a><a class="btn-ik" href="/admin" rel="nofollow" aria-label="Hyrja e administratorit" title="Hyrja e administratorit"><?= ikona('personi') ?></a></span>
 </nav>
 <div class="nav-ng">
 <a class="btn-ik kryesor" href="<?= h(wa()) ?>" aria-label="Na shkruani në WhatsApp"><?= ikona('wa') ?></a>
+<a class="btn-ik" href="/admin" rel="nofollow" aria-label="Hyrja e administratorit" title="Hyrja e administratorit"><?= ikona('personi') ?></a>
 <button class="btn-ik" type="button" data-menu aria-expanded="false" aria-controls="menyja" aria-label="Menyja"><?= ikona('menu') ?></button>
 </div>
 </div>

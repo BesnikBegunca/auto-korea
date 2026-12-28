@@ -68,7 +68,7 @@ function me_parametra(string $rruga, array $f): string
 function ikona(string $n, int $m = 22): string
 {
     $p = ['wa' => '<path d="M4 20l1.3-4A8 8 0 1 1 8 18.8z"/>', 'menu' => '<path d="M4 8h16M4 16h16"/>', 'kerko' => '<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>',
-        'majtas' => '<path d="M15 5l-7 7 7 7"/>', 'djathtas' => '<path d="M9 5l7 7-7 7"/>', 'x' => '<path d="M6 6l12 12M18 6L6 18"/>', 'filtra' => '<path d="M4 7h16M7 12h10M10 17h4"/>'][$n];
+        'personi' => '<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4 3.700-6 7.500-6s6.700 2 7.500 6"/>', 'majtas' => '<path d="M15 5l-7 7 7 7"/>', 'djathtas' => '<path d="M9 5l7 7-7 7"/>', 'x' => '<path d="M6 6l12 12M18 6L6 18"/>', 'filtra' => '<path d="M4 7h16M7 12h10M10 17h4"/>'][$n];
     return '<svg aria-hidden="true" width="' . $m . '" height="' . $m . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' . $p . '</svg>';
 }
 
