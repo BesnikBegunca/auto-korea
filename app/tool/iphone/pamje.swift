@@ -19,9 +19,16 @@ struct Pamje {
         }
       }
     }.padding(20).background(Color(white: 0.45))
-    let r = ImageRenderer(content: v)
-    r.scale = 1
-    guard let c = r.cgImage, let d = NSBitmapImageRep(cgImage: c).representation(using: .png, properties: [:]) else { exit(1) }
+    // Pa Metal: Mac-ët e GitHub-it s'kanë kartelë grafike
+    let h = NSHostingView(rootView: v)
+    h.frame = NSRect(origin: .zero, size: h.fittingSize)
+    let w = NSWindow(contentRect: h.frame, styleMask: .borderless, backing: .buffered, defer: false)
+    w.contentView = h
+    h.layoutSubtreeIfNeeded()
+    RunLoop.main.run(until: Date().addingTimeInterval(1))
+    guard let b = h.bitmapImageRepForCachingDisplay(in: h.bounds) else { exit(1) }
+    h.cacheDisplay(in: h.bounds, to: b)
+    guard let d = b.representation(using: .png, properties: [:]) else { exit(1) }
     try! d.write(to: URL(fileURLWithPath: CommandLine.arguments[1]))
   }
 }
