@@ -1,6 +1,8 @@
+import ActivityKit
 import Flutter
 import UIKit
 import UserNotifications
+import WidgetKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -71,6 +73,12 @@ final class Njoftimet: NSObject, UNUserNotificationCenterDelegate {
         if #available(iOS 16.0, *) { adresa = UIApplication.openNotificationSettingsURLString }
         if let u = URL(string: adresa) { UIApplication.shared.open(u) }
         pergjigja(nil)
+      case "porosia":
+        let p = (thirrja.arguments as? String).flatMap { try? JSONDecoder().decode(Porosia.self, from: Data($0.utf8)) }
+        Depo.shkruaj(p)
+        WidgetCenter.shared.reloadAllTimelines()
+        if #available(iOS 16.2, *) { KartaKycur.ndrysho(p) }
+        pergjigja(nil)
       default: pergjigja(FlutterMethodNotImplemented)
       }
     }
@@ -93,5 +101,32 @@ final class Njoftimet: NSObject, UNUserNotificationCenterDelegate {
     prekja = d
     kanali?.invokeMethod("prekje", arguments: nil)
     completionHandler()
+  }
+}
+
+/// Karta e madhe në ekranin e kyçur. iOS e mban deri 12 orë, prandaj kthehet kur hapet aplikacioni ose lëviz porosia.
+@available(iOS 16.2, *)
+enum KartaKycur {
+  static func ndrysho(_ p: Porosia?) {
+    let l = Activity<PorosiaAttributes>.activities
+    for a in l where p == nil || a.attributes.kodi != p?.kodi { Task { await a.end(nil, dismissalPolicy: .immediate) } }
+    guard let p else { return }
+    let neser = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: Date()))
+    let gj = ActivityContent(state: PorosiaAttributes.ContentState(hapi: p.hapi, arrin: Porosia.data(p.arrin)), staleDate: neser)
+    if let a = l.first(where: { $0.attributes.kodi == p.kodi && ($0.activityState == .active || $0.activityState == .stale) }) {
+      Task { p.hapi >= 4 ? await a.end(gj, dismissalPolicy: .default) : await a.update(gj) }
+      return
+    }
+    // Nëse klienti e hoqi vetë, nuk ia kthejmë të njëjtën ditë pa ndonjë ndryshim
+    let d = UserDefaults.standard, shenja = "\(p.kodi)-\(p.hapi)"
+    if d.string(forKey: "karta") == shenja, Date().timeIntervalSince1970 - d.double(forKey: "karta_koha") < 14 * 3600 { return }
+    guard ActivityAuthorizationInfo().areActivitiesEnabled, p.hapi < 4 else { return }
+    do {
+      _ = try Activity.request(attributes: PorosiaAttributes(kodi: p.kodi, vetura: p.vetura), content: gj, pushType: nil)
+      d.set(shenja, forKey: "karta")
+      d.set(Date().timeIntervalSince1970, forKey: "karta_koha")
+    } catch {
+      NSLog("Karta: %@", error.localizedDescription)
+    }
   }
 }

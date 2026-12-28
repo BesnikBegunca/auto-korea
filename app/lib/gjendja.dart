@@ -322,6 +322,7 @@ class Gjendja extends ChangeNotifier {
     kodi = '${porosia!['kodi']}';
     _shkruaj('kodi', kodi);
     _shkruaj('porosia', porosia);
+    ura.porosia(jsonEncode({'kodi': kodi, 'vetura': '${porosia!['vetura']}', 'hapi': porosia!['hapi'] ?? 0, 'arrin': porosia!['arrin']})).ignore();
     notifyListeners();
   }
 
@@ -339,6 +340,7 @@ class Gjendja extends ChangeNotifier {
     porosia = null;
     _shkruaj('kodi', null);
     _shkruaj('porosia', null);
+    ura.porosia(null).ignore();
     ndryshoi();
     notifyListeners();
   }

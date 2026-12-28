@@ -8,5 +8,10 @@
   <string>BZLY382S54</string>
   <key>aps-environment</key>
   <string>production</string>
+  <key>keychain-access-groups</key>
+  <array>
+    <string>BZLY382S54.com.besnikbegunca.autokorea</string>
+    <string>BZLY382S54.com.besnikbegunca.autokorea.shared</string>
+  </array>
 </dict>
 </plist>

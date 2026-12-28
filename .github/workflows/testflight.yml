@@ -60,6 +60,8 @@ jobs:
           set -o pipefail
           { cd app && flutter create --platforms=ios --org com.besnikbegunca --project-name autokorea . && dart run tool/setup.dart \
             && flutter pub get && dart run flutter_launcher_icons \
+            && { gem list -i xcodeproj >/dev/null || gem install xcodeproj --no-document --user-install; } \
+            && ruby tool/iphone/shto_widget.rb "$VERSIONI" "$GITHUB_RUN_NUMBER" \
             && flutter build ios --release --no-codesign --build-name "$VERSIONI" --build-number "$GITHUB_RUN_NUMBER"; } 2>&1 | tee r/log.txt
       - name: Arkivo (Apple e nënshkruan te eksporti)
         working-directory: app
@@ -71,6 +73,7 @@ jobs:
           # Lejet (njoftimet) shënohen te arkivi me nënshkrim të përkohshëm; Apple e ndërron te eksporti
           A=build/Runner.xcarchive/Products/Applications/Runner.app
           find "$A/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -exec codesign -f -s - {} \;
+          codesign -f -s - --entitlements tool/iphone/widget/Widget.entitlements --generate-entitlement-der "$A/PlugIns/AutoKoreaWidget.appex" 2>&1 | tee -a ../r/log.txt
           codesign -f -s - --entitlements tool/iphone/Runner.entitlements --generate-entitlement-der "$A" 2>&1 | tee -a ../r/log.txt
       - name: Dërgo në TestFlight
         working-directory: app
@@ -86,6 +89,8 @@ jobs:
           sed 's/<string>upload</<string>export</' build/ExportOptions.plist > build/Prova.plist
           eksporto build/Prova.plist build/prova
           (cd build/prova && unzip -q *.ipa && codesign -d --entitlements - --xml Payload/Runner.app 2>/dev/null | plutil -p - | tee e.txt) | tee -a ../r/log.txt
+          (cd build/prova && codesign -d --entitlements - --xml Payload/Runner.app/PlugIns/AutoKoreaWidget.appex 2>/dev/null | plutil -p - | tee w.txt) | tee -a ../r/log.txt
+          for f in e w; do grep -q 'autokorea.shared' build/prova/$f.txt || { echo "MUNGON ruajtja e perbashket ($f)" | tee -a ../r/log.txt; exit 1; }; done
           grep -q '"aps-environment" => "production"' build/prova/e.txt || { echo "MUNGOJNE NJOFTIMET te paketa" | tee -a ../r/log.txt; exit 1; }
           eksporto build/ExportOptions.plist build/export
       - if: always()

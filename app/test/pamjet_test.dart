@@ -71,6 +71,9 @@ class UraProve extends UraNjoftimeve {
   Future<String?> token() async => 'ab' * 32;
   @override
   Future<Harta?> prekja() async => null;
+  final List<String?> porosite = [];
+  @override
+  Future<void> porosia(String? json) async => porosite.add(json);
 }
 
 void main() {
@@ -311,6 +314,10 @@ void main() {
     g.njoftimet = null;
     await g.shikoNjoftimet();
     expect(u.pyetje, 2);
+    await g.ndiqPorosine('ABCD2345');
+    expect((jsonDecode(u.porosite.last!) as Harta).keys, ['kodi', 'vetura', 'hapi', 'arrin'], reason: 'widget-i');
+    g.hiqPorosine();
+    expect(u.porosite.last, isNull);
     u.gj = 'ndaluar';
     await g.shikoNjoftimet();
     expect(dergesat('/pajisja/hiq'), hasLength(1), reason: 'kur fiken, serveri e harron telefonin');

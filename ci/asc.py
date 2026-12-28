@@ -51,9 +51,10 @@ def aplikacioni():
 
 
 def pergatit():
-    if not any(b["attributes"]["identifier"] == BUNDLE for b in merr("/v1/bundleIds", filter__identifier=BUNDLE, limit=50)):
-        call("POST", "/v1/bundleIds", {"data": {"type": "bundleIds", "attributes": {"identifier": BUNDLE, "name": "Auto Korea", "platform": "IOS"}}})
-        print("Bundle ID u regjistrua:", BUNDLE)
+    for b, emri in ((BUNDLE, "Auto Korea"), (BUNDLE + ".widget", "Auto Korea Widget")):
+        if not any(x["attributes"]["identifier"] == b for x in merr("/v1/bundleIds", filter__identifier=b, limit=50)):
+            call("POST", "/v1/bundleIds", {"data": {"type": "bundleIds", "attributes": {"identifier": b, "name": emri, "platform": "IOS"}}})
+            print("Bundle ID u regjistrua:", b)
     if not aplikacioni():
         sys.exit(f"MUNGON APLIKACIONI: hape te App Store Connect (Apps, +, New App) me bundle ID {BUNDLE}, pastaj nise prapë.")
     print("Aplikacioni ekziston. Gati për ndërtim.")

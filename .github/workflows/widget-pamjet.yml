@@ -1,0 +1,26 @@
+# Vizaton widget-in në Mac dhe e kontrollon që kodi i iPhone-it ndërtohet; fotot te dega "pamjet-widget".
+name: Widget – pamjet
+on:
+  push:
+    branches: ["aplikacioni"]
+    paths: ["app/tool/iphone/**", ".github/workflows/widget-pamjet.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: widget
+  cancel-in-progress: true
+jobs:
+  widget:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_2[6-9]*.app | sort -V | tail -1)"
+          mkdir -p r /tmp/m; set -o pipefail; cd app
+          { swiftc -parse-as-library -target arm64-apple-macos14 tool/iphone/widget/Porosia.swift tool/iphone/widget/Pamjet.swift tool/iphone/pamje.swift -o /tmp/m/pamje && /tmp/m/pamje ../r/widget.png
+            xcrun -sdk iphoneos swiftc -typecheck -parse-as-library -application-extension -target arm64-apple-ios16.2 tool/iphone/widget/*.swift && echo "KODI NE RREGULL"; } 2>&1 | tee ../r/log.txt
+      - if: always()
+        run: |
+          cd r && git init -q -b pamjet-widget && git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          echo "$GITHUB_SHA" > commit.txt; git add -A; git commit -qm "Widget $GITHUB_SHA"; git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" pamjet-widget

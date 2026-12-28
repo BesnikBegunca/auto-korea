@@ -135,6 +135,7 @@ class _Ndjekja extends StatelessWidget {
             child: Column(children: [
               if (id != null) ...[Butoni('Raporti teknik', () => _raporti(context, id), ikona: CupertinoIcons.doc_text, ngjyra: Colors.white), const SizedBox(height: 10)],
               Butoni('Pyet Egzonin', () => hapLidhjen(context, g.wa('Përshëndetje, kam një pyetje për porosinë ${p['kodi']} (${p['vetura']}).')), ikona: CupertinoIcons.chat_bubble),
+              if (!fund) Padding(padding: const EdgeInsets.fromLTRB(6, 16, 6, 0), child: Text('E sheh edhe pa e hapur aplikacionin: mbaje shtypur ekranin e kyçur, Customize, dhe shtoje widget-in Auto Korea.', textAlign: TextAlign.center, style: shkrim(m: 15, c: N.hiri))),
               const SizedBox(height: 6),
               Prek(onTap: g.hiqPorosine, child: Padding(padding: const EdgeInsets.all(14), child: Text('Ndiq një porosi tjetër', style: shkrim(m: 16, w: t6, c: N.hiri)))),
             ])),
