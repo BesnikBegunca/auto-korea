@@ -94,7 +94,7 @@ function versioni(): string
     static $v = null;
     if ($v === null) {
         $d = is_dir(__DIR__ . '/../public/assets') ? __DIR__ . '/../public/assets' : $_SERVER['DOCUMENT_ROOT'] . '/assets';
-        $v = substr(md5(implode('', array_map(fn($f) => (string) @md5_file("$d/$f"), ['app.css', 'app.js', 'admin.css', 'admin.js']))), 0, 10);
+        $v = substr(md5(implode('', array_map(fn($f) => (string) @md5_file("$d/$f"), ['app.css', 'app.js', 'admin.css', 'admin.js', 'zgjedhesi.js']))), 0, 10);
     }
     return $v;
 }

@@ -14,7 +14,7 @@
 <link rel="icon" href="/assets/ikona.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/app.css?v=<?= $ver ?>">
-<script src="/assets/app.js?v=<?= $ver ?>" defer></script>
+<script src="/assets/app.js?v=<?= $ver ?>" defer></script><script src="/assets/zgjedhesi.js?v=<?= $ver ?>" defer></script>
 </head>
 <body>
 <a class="kalo" href="#permbajtja">Kalo te përmbajtja</a>

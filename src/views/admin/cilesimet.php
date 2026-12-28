@@ -7,6 +7,7 @@
 <button class="btn">Ruaj</button></form>
 <form class="kutia forma" method="post"><?= csrf_fusha() ?><input type="hidden" name="pjesa" value="fjalekalimi"><h2>Fjalëkalimi</h2>
 <?php if ($g && $pjesa === 'fjalekalimi'): ?><p class="gabimi" role="alert"><?= h($g) ?></p><?php endif ?>
-<label class="fusha"><span>Fjalëkalimi i tanishëm</span><input type="password" name="i_vjetri" autocomplete="current-password" required></label><label class="fusha"><span>I riu (të paktën 10 shenja)</span><input type="password" name="fjalekalimi" autocomplete="new-password" minlength="10" required></label><label class="fusha"><span>Përsëriteni</span><input type="password" name="perserit" autocomplete="new-password" minlength="10" required></label>
-<button class="btn">Ndrysho fjalëkalimin</button></form>
+<label class="fusha pw"><span>Fjalëkalimi i ri</span><span class="pw-f"><input type="password" name="fjalekalimi" autocomplete="new-password" minlength="10" required><button type="button" data-shfaq hidden>Shfaq</button></span></label>
+<p class="imtesi">Së paku 10 shenja. Telefonat e tjerë ku jeni i hyrë dalin vetë.</p>
+<button class="btn pw">Ndrysho fjalëkalimin</button></form>
 </div>

@@ -69,11 +69,11 @@ function admin_rruget(string $r, bool $post): void
 
 /* ---------------------------------------------------------------- Hyrja */
 
-function kontrollo_fjalekalimin(string $a, string $b): ?string
+function kontrollo_fjalekalimin(string $a): ?string
 {
     if (mb_strlen($a) < 10) return 'Fjalëkalimi duhet të ketë të paktën 10 shenja.';
     if (strlen($a) > 72) return 'Fjalëkalimi është tepër i gjatë.';
-    return $a === $b ? null : 'Dy fjalëkalimet nuk janë njësoj.';
+    return null;
 }
 
 function admin_aktivizo(bool $post): void
@@ -86,7 +86,7 @@ function admin_aktivizo(bool $post): void
         kontrollo_csrf();
         if (!kufizo('aktivizo', 10, 3600)) gabim(429, 'Shumë përpjekje', 'Provoni përsëri pas një ore.');
         if (!hash_equals((string) getenv('SETUP_KODI'), $kodi)) $g = 'Kodi i aktivizimit nuk është i saktë.';
-        elseif (!($g = kontrollo_fjalekalimin((string) ($_POST['fjalekalimi'] ?? ''), (string) ($_POST['perserit'] ?? '')))) {
+        elseif (!($g = kontrollo_fjalekalimin((string) ($_POST['fjalekalimi'] ?? '')))) {
             ruaj_cilesimin('admin_hash', password_hash((string) $_POST['fjalekalimi'], PASSWORD_DEFAULT));
             ruaj_cilesimin('setup_perdorur', hash('sha256', (string) getenv('SETUP_KODI')));
             admin_hyr();
@@ -365,8 +365,7 @@ function admin_cilesimet(bool $post): void
     $g = null;
     if ($post && ($_POST['pjesa'] ?? '') === 'fjalekalimi') {
         if (!kufizo('ndrysho', 10, 3600)) $g = 'Shumë përpjekje. Provoni më vonë.';
-        elseif (!password_verify((string) ($_POST['i_vjetri'] ?? ''), cilesimi('admin_hash'))) $g = 'Fjalëkalimi i tanishëm nuk është i saktë.';
-        elseif (!($g = kontrollo_fjalekalimin((string) ($_POST['fjalekalimi'] ?? ''), (string) ($_POST['perserit'] ?? '')))) {
+        elseif (!($g = kontrollo_fjalekalimin((string) ($_POST['fjalekalimi'] ?? '')))) {
             ruaj_cilesimin('admin_hash', password_hash((string) $_POST['fjalekalimi'], PASSWORD_DEFAULT));
             admin_hyr();
             mesazh('Fjalëkalimi u ndryshua.');
