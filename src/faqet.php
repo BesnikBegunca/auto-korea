@@ -86,15 +86,23 @@ function faqja_vetura(int $id): void
     pamja('vetura', ['titulli' => $v['emri'] . ' ' . $v['viti'], 'v' => $v, 'raporti' => $r, 'rifresko' => $rifresko, 'og' => $v['fotot'] ? foto_url($v, $v['fotot'][0]) : null]);
 }
 
+/** Raporti i ruajtur, ose i marrë tani nga Encar. */
+function merr_raportin(array $v): ?array
+{
+    if (!id_raporti($v)) return null;
+    [$r, $rifresko] = raporti_ruajtur(id_raporti($v));
+    if ($rifresko && kufizo('raporti', 40, 3600)) $r = encar_raporti(id_raporti($v));
+    if ($r) pyet('UPDATE veturat SET aksident=? WHERE id=?', [(int) $r['aksident'], $v['id']]);
+    return $r;
+}
+
 /** Thirret nga shfletuesi, që faqja të mos presë Encar-in. */
 function faqja_raporti(int $id): never
 {
     $v = vetura($id);
     if (!$v || !id_raporti($v) || $v['statusi'] === 'fshehur') json(['ok' => false], 404);
-    [$r, $rifresko] = raporti_ruajtur(id_raporti($v));
-    if ($rifresko && kufizo('raporti', 40, 3600)) $r = encar_raporti(id_raporti($v));
+    $r = merr_raportin($v);
     if (!$r) json(['ok' => false]);
-    pyet('UPDATE veturat SET aksident=? WHERE id=?', [(int) $r['aksident'], $id]);
     ob_start();
     $raporti = $r;
     require __DIR__ . '/views/_raporti.php';
@@ -120,9 +128,9 @@ function telefoni_i_paster(string $t): ?string
     return preg_match('/^\+?\d{8,15}$/', $t) ? $t : null;
 }
 
-function ruaj_kerkesen(): never
+function ruaj_kerkesen(bool $nga_app = false): never
 {
-    kontrollo_csrf();
+    if (!$nga_app) kontrollo_csrf(); // aplikacioni nuk ka cookie, prandaj s'ka çka të falsifikohet
     $m = fn(string $k, int $n) => mb_substr(trim(is_string($_POST[$k] ?? null) ? $_POST[$k] : ''), 0, $n);
     // Kurth për robotët: fusha e fshehur duhet të mbetet bosh
     if ($m('faqja_juaj', 50) !== '') json(['ok' => true]);

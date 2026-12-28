@@ -60,6 +60,8 @@ function admin_rruget(string $r, bool $post): void
         $r === '/kerkesat' => admin_kerkesat(),
         $r === '/kerkesat.csv' => admin_csv(),
         (bool) preg_match('#^/kerkesat/(\d+)$#', $r, $m) && $post => admin_kerkesa((int) $m[1]),
+        $r === '/porosite' => admin_porosite($post),
+        (bool) preg_match('#^/porosite/(\d+)$#', $r, $m) && $post => admin_porosia((int) $m[1]),
         $r === '/cilesimet' => admin_cilesimet($post),
         default => gabim(404, 'Kjo faqe nuk ekziston', ''),
     };
@@ -315,6 +317,46 @@ function admin_csv(): never
 }
 
 function koha(string $utc, string $f = 'd.m.Y H:i'): string { return (new DateTime($utc, new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Europe/Belgrade'))->format($f); }
+
+/* ------------------------------------------------------------- Porositë */
+
+function admin_porosite(bool $post): void
+{
+    if ($post) {
+        $k = (int) ($_POST['kerkesa'] ?? 0) ? pyet('SELECT * FROM kerkesat WHERE id=?', [(int) $_POST['kerkesa']])->fetch() : null;
+        if ($k) {
+            $p = pyet('SELECT * FROM porosite WHERE kerkesa_id=?', [$k['id']])->fetch() ?: hap_porosi($k['emri'], $k['telefoni'], $k['vetura_id'] ? vetura((int) $k['vetura_id']) : null, $k['vetura_cmimi'] === null ? null : (int) $k['vetura_cmimi'], (int) $k['id']);
+            pyet("UPDATE kerkesat SET statusi='proces' WHERE id=?", [$k['id']]);
+        } else {
+            $e = numer_ose_null_gjate((string) ($_POST['vetura'] ?? ''));
+            $v = $e && ($id = live_vetura($e)) ? vetura($id) : null;
+            $emri = mb_substr(trim((string) ($_POST['klienti'] ?? '')), 0, 80);
+            if ($emri === '' || !$v) { mesazh('Shkruani emrin e klientit dhe ID-në ose lidhjen e veturës.', 'keq'); shko('/admin/porosite'); }
+            $p = hap_porosi($emri, telefoni_i_paster((string) ($_POST['telefoni'] ?? '')) ?? '', $v, null);
+        }
+        mesazh('Porosia u hap. Kodi për klientin: ' . $p['kodi']);
+        shko('/admin/porosite#p' . $p['id']);
+    }
+    admin_pamja('porosite', ['titulli' => 'Porositë', 'l' => pyet('SELECT * FROM porosite ORDER BY hapi=?, id DESC LIMIT 200', [count(HAPAT) - 1])->fetchAll()]);
+}
+
+function admin_porosia(int $id): never
+{
+    if (($_POST['veprimi'] ?? '') === 'fshi') { pyet('DELETE FROM porosite WHERE id=?', [$id]); mesazh('Porosia u fshi.'); shko('/admin/porosite'); }
+    $p = ndrysho_porosine($id, (int) ($_POST['hapi'] ?? 0), (string) ($_POST['arrin'] ?? ''), (string) ($_POST['shenimi'] ?? ''));
+    if ($p && !empty($_FILES['fotot']['name'][0])) {
+        $f = json_decode($p['fotot'], true) ?: [];
+        foreach ($_FILES['fotot']['tmp_name'] as $i => $t) {
+            if ($_FILES['fotot']['error'][$i] !== UPLOAD_ERR_OK || !is_uploaded_file($t) || count($f) >= 30) continue;
+            $pr = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'][@getimagesize($t)[2] ?? 0] ?? null;
+            $e = bin2hex(random_bytes(16)) . ".$pr";
+            if ($pr && move_uploaded_file($t, dosja_te_dhenave() . "/foto/$e")) $f[] = "/foto/$e";
+        }
+        pyet('UPDATE porosite SET fotot=? WHERE id=?', [json_encode($f), $id]);
+    }
+    mesazh($p ? 'Porosia u ruajt.' : 'Porosia nuk u gjet.', $p ? 'mire' : 'keq');
+    shko("/admin/porosite#p$id");
+}
 
 /* ----------------------------------------------------------- Cilësimet */
 

@@ -12,6 +12,7 @@
 <label class="fusha"><span>Statusi</span><select name="statusi"><?php foreach (KERKESA_STATUSET as $s => $e): ?><option value="<?= $s ?>"<?= $k['statusi'] === $s ? ' selected' : '' ?>><?= $e ?></option><?php endforeach ?></select></label>
 <label class="fusha"><span>Shënimi juaj</span><textarea name="shenimi" rows="1" maxlength="2000"><?= h($k['shenimi']) ?></textarea></label>
 <button class="btn-v">Ruaj</button></form>
+<form method="post" action="/admin/porosite"><?= csrf_fusha() ?><input type="hidden" name="kerkesa" value="<?= $k['id'] ?>"><button class="btn-v">Hap porosi me kod ndjekjeje</button></form>
 <form method="post" action="/admin/kerkesat/<?= $k['id'] ?>" data-konfirmo="Ta fshij kërkesën nga <?= h($k['emri']) ?>?"><?= csrf_fusha() ?><input type="hidden" name="veprimi" value="fshi"><button class="btn-t">Fshi kërkesën</button></form>
 </article>
 <?php endforeach; if ($faqet > 1): ?><nav class="faqosja"><?php if ($faqja > 1): ?><a class="btn-v" href="<?= h(me_parametra('/admin/kerkesat', ['statusi' => $st, 'q' => $q, 'faqja' => $faqja - 1])) ?>">Prapa</a><?php endif ?><span>Faqja <?= $faqja ?> nga <?= $faqet ?></span><?php if ($faqja < $faqet): ?><a class="btn-v" href="<?= h(me_parametra('/admin/kerkesat', ['statusi' => $st, 'q' => $q, 'faqja' => $faqja + 1])) ?>">Tjetra</a><?php endif ?></nav><?php endif; else: ?><p class="kutia"><?= $st || $q ? 'Asnjë kërkesë me këta filtra.' : "Ende s'ka kërkesa. Kur një klient dërgon formularin, del këtu." ?></p><?php endif ?>

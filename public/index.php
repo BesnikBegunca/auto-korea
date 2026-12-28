@@ -16,6 +16,7 @@ require __DIR__ . '/../src/ndihma.php';
 require __DIR__ . '/../src/burimi.php';
 require __DIR__ . '/../src/faqet.php';
 require __DIR__ . '/../src/admin.php';
+require __DIR__ . '/../src/api.php';
 
 header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob: https://ci.encar.com https://auto-korea.com; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'");
 header('X-Content-Type-Options: nosniff');
@@ -37,6 +38,7 @@ $post = $_SERVER['REQUEST_METHOD'] === 'POST';
 if ($rruga === '/shendeti') { db()->query('SELECT 1'); header('Content-Type: text/plain'); exit('ok'); }
 if ($rruga === '/robots.txt') { header('Content-Type: text/plain'); exit(eshte_demo() ? "User-agent: *\nDisallow: /\n" : "User-agent: *\nDisallow: /admin\n"); }
 if (preg_match('#^/foto/([a-f0-9]{32}\.(?:jpg|png|webp))$#', $rruga, $m)) faqja_foto($m[1]);
+if (str_starts_with($rruga, '/api/')) api_rruget(substr($rruga, 4), $post);
 if ($rruga === '/admin' || str_starts_with($rruga, '/admin/')) { admin_rruget(substr($rruga, 6) ?: '/', $post); exit; }
 
 match (true) {

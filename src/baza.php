@@ -27,6 +27,7 @@ function db(): PDO
     if (!$p->query("SELECT 1 FROM sqlite_master WHERE name='veturat'")->fetchColumn()) krijo_bazen($p);
     if ((int) $p->query('PRAGMA user_version')->fetchColumn() < 1) shto_foto_id($p);
     if ((int) $p->query('PRAGMA user_version')->fetchColumn() < 2) shto_burimin($p);
+    if ((int) $p->query('PRAGMA user_version')->fetchColumn() < 3) shto_porosite($p);
     return $p;
 }
 
@@ -55,6 +56,20 @@ function shto_burimin(PDO $p): void
         $p->exec('ALTER TABLE veturat ADD COLUMN cmimi_burimi INTEGER');
         $p->exec("UPDATE veturat SET dore=0, cmimi_burimi=cmimi WHERE encar_id IS NOT NULL AND statusi='aktive' AND id NOT IN (SELECT vetura_id FROM cmimet)");
         $p->exec('PRAGMA user_version=2');
+    }
+    $p->exec('COMMIT');
+}
+
+/** Porositë me kod ndjekjeje dhe hyrjet nga telefoni. */
+function shto_porosite(PDO $p): void
+{
+    $p->exec('BEGIN IMMEDIATE');
+    if ((int) $p->query('PRAGMA user_version')->fetchColumn() < 3) {
+        $p->exec("CREATE TABLE porosite (id INTEGER PRIMARY KEY AUTOINCREMENT, kodi TEXT NOT NULL UNIQUE, krijuar TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, ndryshuar TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            klienti TEXT NOT NULL DEFAULT '', telefoni TEXT NOT NULL DEFAULT '', vetura_id INTEGER REFERENCES veturat(id) ON DELETE SET NULL, vetura_emri TEXT NOT NULL DEFAULT '', cmimi INTEGER, kopertina TEXT NOT NULL DEFAULT '',
+            hapi INTEGER NOT NULL DEFAULT 0, datat TEXT NOT NULL DEFAULT '{}', arrin TEXT NOT NULL DEFAULT '', shenimi TEXT NOT NULL DEFAULT '', fotot TEXT NOT NULL DEFAULT '[]', kerkesa_id INTEGER REFERENCES kerkesat(id) ON DELETE SET NULL)");
+        $p->exec('CREATE TABLE tokenat (token TEXT PRIMARY KEY, shenja TEXT NOT NULL, perdorur INTEGER NOT NULL)');
+        $p->exec('PRAGMA user_version=3');
     }
     $p->exec('COMMIT');
 }
