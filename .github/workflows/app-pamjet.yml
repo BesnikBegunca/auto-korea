@@ -1,4 +1,4 @@
-# Kontrollon aplikacionin dhe i ruan pamjet e ekraneve te dega "pamjet".
+# E kontrollon aplikacionin dhe i ruan pamjet e ekraneve te dega "pamjet".
 name: Aplikacioni – kontrolli
 on:
   push:
