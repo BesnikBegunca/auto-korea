@@ -179,7 +179,7 @@ void main() {
     final g = await hap(t, tab: 2, plot: false);
     await t.enterText(find.byType(TextField), 'KEQ');
     await t.tap(find.text('Shiko porosinë'));
-    await t.pumpAndSettle();
+    await t.pump(const Duration(milliseconds: 400));
     await shot(t, '13-porosia-kodi');
     expect(find.textContaining('nuk u gjet'), findsOneWidget);
     await t.enterText(find.byType(TextField), 'ABCD2345');

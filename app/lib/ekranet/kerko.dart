@@ -57,7 +57,7 @@ class _EkraniKerkoState extends State<EkraniKerko> {
                 child: Row(children: [
                   Rrethi(CupertinoIcons.xmark, 'Mbyll', () => Navigator.pop(context), m: 20),
                   Expanded(child: Text('Kërko', textAlign: TextAlign.center, style: titull(22))),
-                  Prek(onTap: () => setState(() => f = Filtrat()), child: SizedBox(width: 56, height: 46, child: Align(alignment: Alignment.centerRight, child: Text('Pastro', style: shkrim(w: t6))))),
+                  Prek(onTap: () => setState(() => f = Filtrat()), child: SizedBox(width: 56, height: 46, child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerRight, child: Text('Pastro', style: shkrim(w: t6))))),
                 ]))),
         Expanded(
             child: ListView(padding: const EdgeInsets.only(top: 6, bottom: 24), children: [

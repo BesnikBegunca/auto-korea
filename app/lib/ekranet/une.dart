@@ -25,8 +25,9 @@ class EkraniUne extends StatelessWidget {
                         child: Row(children: [
                           Icon(ik, size: 22),
                           const SizedBox(width: 14),
-                          Expanded(child: Text(t, style: shkrim(w: t6))),
-                          if (x.isNotEmpty) Flexible(child: Text(x, maxLines: 1, overflow: TextOverflow.ellipsis, style: shkrim(m: 16, c: N.hiri))),
+                          Text(t, style: shkrim(w: t6)),
+                          const SizedBox(width: 12),
+                          Expanded(child: Text(x, textAlign: TextAlign.right, maxLines: 1, overflow: TextOverflow.ellipsis, style: shkrim(m: 16, c: N.hiri))),
                           const SizedBox(width: 8),
                           const Icon(CupertinoIcons.chevron_right, size: 18),
                         ]))),

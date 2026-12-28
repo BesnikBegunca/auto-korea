@@ -175,7 +175,10 @@ class Butoni extends StatelessWidget {
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             if (pret) CupertinoActivityIndicator(color: ngjyraT) else ...[
               if (ikona != null) ...[Icon(ikona, size: 20, color: ngjyraT), const SizedBox(width: 9)],
-              Flexible(child: Text(teksti, textAlign: TextAlign.center, style: shkrim(w: t7, c: onTap == null ? N.hiri : ngjyraT))),
+              Flexible(
+                  child: teksti.contains(' ')
+                      ? Text(teksti, textAlign: TextAlign.center, style: shkrim(w: t7, c: onTap == null ? N.hiri : ngjyraT))
+                      : FittedBox(fit: BoxFit.scaleDown, child: Text(teksti, style: shkrim(w: t7, c: onTap == null ? N.hiri : ngjyraT)))),
             ],
           ]),
         ),
