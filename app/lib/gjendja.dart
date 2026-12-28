@@ -266,6 +266,8 @@ class Gjendja extends ChangeNotifier {
     final para = njoftimet;
     njoftimet = await ura.gjendja();
     if (njoftimet != para) notifyListeners();
+    // Kush ka ruajtur diçka para se të vinin njoftimet, pyetet kur e hap aplikacionin
+    if (njoftimet == 'papyetur' && (ruajtura.isNotEmpty || kerkimet.isNotEmpty || kodi != null || token != null)) return pyetPerNjoftime();
     await sinkronizo();
   }
 

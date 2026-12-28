@@ -9,6 +9,15 @@ foreach (['raporti-encar', 'ndihma', 'burimi', 'faqet', 'admin', 'api'] as $f) r
 
 $nje = in_array('--nje-here', $argv, true); // për prova
 error_log('punëtori: nisi, njoftimet ' . (apns_gati() ? 'gati' : 'pa çelës'));
+if (apns_gati() && !$nje) {
+    // Telefon i paqenë: "BadDeviceToken" do të thotë se Apple e pranoi çelësin
+    try {
+        [$k, $a] = apns_dergo(str_repeat('0', 64), 'Prova', 'Prova', []);
+        error_log($a === 'BadDeviceToken' ? 'apns: çelësi u pranua nga Apple' : "apns: çelësi NUK u pranua, HTTP $k $a");
+    } catch (Throwable $e) {
+        error_log('apns: ' . $e->getMessage());
+    }
+}
 $minuta = $dhjete = 0;
 $fillimi = time();
 do {

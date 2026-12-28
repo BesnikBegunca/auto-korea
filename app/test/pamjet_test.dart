@@ -306,6 +306,11 @@ void main() {
       for (var k = 0; k < 4; k++) await t.pump(const Duration(milliseconds: 400));
       expect(e.hitTestable(), findsWidgets, reason: '$p');
     }
+    // Përditësim nga versioni pa njoftime: ka të ruajtura, por s'është pyetur kurrë
+    u.gj = 'papyetur';
+    g.njoftimet = null;
+    await g.shikoNjoftimet();
+    expect(u.pyetje, 2);
     u.gj = 'ndaluar';
     await g.shikoNjoftimet();
     expect(dergesat('/pajisja/hiq'), hasLength(1), reason: 'kur fiken, serveri e harron telefonin');
