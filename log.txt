@@ -1,0 +1,301 @@
+Flutter is deprecating support for Intel-based Macs. A future version of Flutter will require an Apple Silicon Mac to build applications.
+Recreating project ....
+  ios/Runner.xcworkspace/contents.xcworkspacedata (created)
+  ios/Runner.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist (created)
+  ios/Runner.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings (created)
+  ios/RunnerTests/RunnerTests.swift (created)
+  ios/Runner/Info.plist (created)
+  ios/Runner/Runner-Bridging-Header.h (created)
+  ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@2x.png (created)
+  ios/Runner/Assets.xcassets/LaunchImage.imageset/README.md (created)
+  ios/Runner/Assets.xcassets/LaunchImage.imageset/Contents.json (created)
+  ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@3x.png (created)
+  ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@1x.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@3x.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@2x.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@3x.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-83.5x83.5@2x.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@2x.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@1x.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@1x.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@2x.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@3x.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@3x.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@2x.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@2x.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@1x.png (created)
+  ios/Runner/Base.lproj/LaunchScreen.storyboard (created)
+  ios/Runner/Base.lproj/Main.storyboard (created)
+  ios/Runner/AppDelegate.swift (created)
+  ios/Runner/SceneDelegate.swift (created)
+  ios/Runner.xcodeproj/project.xcworkspace/contents.xcworkspacedata (created)
+  ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist (created)
+  ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings (created)
+  ios/Runner.xcodeproj/project.pbxproj (created)
+  ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme (created)
+  ios/Flutter/Debug.xcconfig (created)
+  ios/Flutter/Release.xcconfig (created)
+  ios/Flutter/AppFrameworkInfo.plist (created)
+  ios/.gitignore (created)
+  autokorea.iml (created)
+  README.md (created)
+  .idea/runConfigurations/main_dart.xml (created)
+  .idea/libraries/Dart_SDK.xml (created)
+  .idea/libraries/KotlinJavaRuntime.xml (created)
+  .idea/modules.xml (created)
+  .idea/workspace.xml (created)
+  test/widget_test.dart (created)
+Got dependencies.
+Upgrading analysis_options.yaml to exclude build and platform directories.
+Wrote 48 files.
+
+All done!
+You can find general documentation for Flutter at: https://docs.flutter.dev/
+Detailed API documentation is available at: https://api.flutter.dev/
+If you prefer video documentation, consider: https://www.youtube.com/c/flutterdev
+
+In order to run your application, type:
+
+  $ flutter run
+
+Your application code is in ./lib/main.dart.
+
+Gati: ios/Runner/Info.plist
+U kapërcye: windows/runner/main.cpp
+Gati: ios/Runner.xcodeproj/project.pbxproj
+Resolving dependencies...
+Downloading packages...
+  bidi 2.0.13 (3.0.1 available)
+  cli_util 0.4.2 (0.6.2 available)
+  cross_file 0.3.5+5 (0.4.1 available)
+  cupertino_icons 1.0.9 (2.0.0 available)
+  flutter_lints 5.0.0 (6.0.0 available)
+  jni_util 1.0.0 (1.0.1 available)
+  lints 5.1.1 (6.1.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  printing 5.16.0 (6.0.0 available)
+  qr 3.0.3 (4.0.1 available)
+  test_api 0.7.14 (0.7.16 available)
+  vector_math 2.4.3 (2.4.4 available)
+Got dependencies!
+12 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+  ════════════════════════════════════════════
+     FLUTTER LAUNCHER ICONS (v0.14.4)                               
+  ════════════════════════════════════════════
+  
+• Overwriting default iOS launcher icon with new icon
+No platform provided
+
+✓ Successfully generated launcher icons
+Widget-i u shtua: 1.0.0 (9)
+Warning: Building for device with codesigning disabled. You will have to manually codesign before deploying to device.
+Building com.besnikbegunca.autokorea for device (ios-release)...
+Running Xcode build...                                          
+Xcode build done.                                           409.2s
+✓ Built build/ios/iphoneos/Runner.app (23.5MB)
+    export SYSTEM_CORE_SERVICES_DIR\=/System/Library/CoreServices
+    export SYSTEM_DEMOS_DIR\=/Applications/Extras
+    export SYSTEM_DEVELOPER_APPS_DIR\=/Applications/Xcode_26.3.app/Contents/Developer/Applications
+    export SYSTEM_DEVELOPER_BIN_DIR\=/Applications/Xcode_26.3.app/Contents/Developer/usr/bin
+    export SYSTEM_DEVELOPER_DEMOS_DIR\=/Applications/Xcode_26.3.app/Contents/Developer/Applications/Utilities/Built\ Examples
+    export SYSTEM_DEVELOPER_DIR\=/Applications/Xcode_26.3.app/Contents/Developer
+    export SYSTEM_DEVELOPER_DOC_DIR\=/Applications/Xcode_26.3.app/Contents/Developer/ADC\ Reference\ Library
+    export SYSTEM_DEVELOPER_GRAPHICS_TOOLS_DIR\=/Applications/Xcode_26.3.app/Contents/Developer/Applications/Graphics\ Tools
+    export SYSTEM_DEVELOPER_JAVA_TOOLS_DIR\=/Applications/Xcode_26.3.app/Contents/Developer/Applications/Java\ Tools
+    export SYSTEM_DEVELOPER_PERFORMANCE_TOOLS_DIR\=/Applications/Xcode_26.3.app/Contents/Developer/Applications/Performance\ Tools
+    export SYSTEM_DEVELOPER_RELEASENOTES_DIR\=/Applications/Xcode_26.3.app/Contents/Developer/ADC\ Reference\ Library/releasenotes
+    export SYSTEM_DEVELOPER_TOOLS\=/Applications/Xcode_26.3.app/Contents/Developer/Tools
+    export SYSTEM_DEVELOPER_TOOLS_DOC_DIR\=/Applications/Xcode_26.3.app/Contents/Developer/ADC\ Reference\ Library/documentation/DeveloperTools
+    export SYSTEM_DEVELOPER_TOOLS_RELEASENOTES_DIR\=/Applications/Xcode_26.3.app/Contents/Developer/ADC\ Reference\ Library/releasenotes/DeveloperTools
+    export SYSTEM_DEVELOPER_USR_DIR\=/Applications/Xcode_26.3.app/Contents/Developer/usr
+    export SYSTEM_DEVELOPER_UTILITIES_DIR\=/Applications/Xcode_26.3.app/Contents/Developer/Applications/Utilities
+    export SYSTEM_DEXT_INSTALL_PATH\=/System/Library/DriverExtensions
+    export SYSTEM_DOCUMENTATION_DIR\=/Library/Documentation
+    export SYSTEM_EXTENSIONS_FOLDER_PATH\=Runner.app/SystemExtensions
+    export SYSTEM_EXTENSIONS_FOLDER_PATH_SHALLOW_BUNDLE_NO\=Runner.app/Library/SystemExtensions
+    export SYSTEM_EXTENSIONS_FOLDER_PATH_SHALLOW_BUNDLE_YES\=Runner.app/SystemExtensions
+    export SYSTEM_KEXT_INSTALL_PATH\=/System/Library/Extensions
+    export SYSTEM_LIBRARY_DIR\=/System/Library
+    export TAPI_DEMANGLE\=YES
+    export TAPI_ENABLE_PROJECT_HEADERS\=NO
+    export TAPI_LANGUAGE\=objective-c
+    export TAPI_LANGUAGE_STANDARD\=compiler-default
+    export TAPI_USE_SRCROOT\=YES
+    export TAPI_VERIFY_MODE\=Pedantic
+    export TARGETED_DEVICE_FAMILY\=1
+    export TARGETNAME\=Runner
+    export TARGET_BUILD_DIR\=/Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications
+    export TARGET_NAME\=Runner
+    export TARGET_TEMP_DIR\=/Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/IntermediateBuildFilesPath/Runner.build/Release-iphoneos/Runner.build
+    export TEMP_DIR\=/Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/IntermediateBuildFilesPath/Runner.build/Release-iphoneos/Runner.build
+    export TEMP_FILES_DIR\=/Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/IntermediateBuildFilesPath/Runner.build/Release-iphoneos/Runner.build
+    export TEMP_FILE_DIR\=/Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/IntermediateBuildFilesPath/Runner.build/Release-iphoneos/Runner.build
+    export TEMP_ROOT\=/Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/IntermediateBuildFilesPath
+    export TEMP_SANDBOX_DIR\=/Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/IntermediateBuildFilesPath/TemporaryTaskSandboxes
+    export TEST_FRAMEWORK_SEARCH_PATHS\=\ /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Frameworks\ /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk/Developer/Library/Frameworks
+    export TEST_LIBRARY_SEARCH_PATHS\=\ /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib
+    export TOOLCHAINS\=com.apple.dt.toolchain.Metal.32023.864\ com.apple.dt.toolchain.XcodeDefault
+    export TOOLCHAIN_DIR\=/Users/runner/Library/Developer/DVTDownloads/MetalToolchain/mounts/058e1b31129b642e40598a87b55aa54b2a29e538/Metal.xctoolchain
+    export TOOLCHAIN_VERSION\=32023.864
+    export TRACK_WIDGET_CREATION\=false
+    export TREAT_MISSING_BASELINES_AS_TEST_FAILURES\=NO
+    export TREAT_MISSING_SCRIPT_PHASE_OUTPUTS_AS_ERRORS\=NO
+    export TREE_SHAKE_ICONS\=true
+    export UID\=501
+    export UNINSTALLED_PRODUCTS_DIR\=/Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/IntermediateBuildFilesPath/UninstalledProducts
+    export UNLOCALIZED_RESOURCES_FOLDER_PATH\=Runner.app
+    export UNLOCALIZED_RESOURCES_FOLDER_PATH_SHALLOW_BUNDLE_NO\=Runner.app/Resources
+    export UNLOCALIZED_RESOURCES_FOLDER_PATH_SHALLOW_BUNDLE_YES\=Runner.app
+    export UNSTRIPPED_PRODUCT\=NO
+    export USER\=runner
+    export USER_APPS_DIR\=/Users/runner/Applications
+    export USER_LIBRARY_DIR\=/Users/runner/Library
+    export USE_DYNAMIC_NO_PIC\=YES
+    export USE_HEADERMAP\=YES
+    export USE_HEADER_SYMLINKS\=NO
+    export VALIDATE_DEVELOPMENT_ASSET_PATHS\=YES_ERROR
+    export VALIDATE_PRODUCT\=YES
+    export VALID_ARCHS\=arm64\ arm64e\ armv7\ armv7s
+    export VERBOSE_PBXCP\=NO
+    export VERSIONING_SYSTEM\=apple-generic
+    export VERSIONPLIST_PATH\=Runner.app/version.plist
+    export VERSION_INFO_BUILDER\=runner
+    export VERSION_INFO_FILE\=Runner_vers.c
+    export VERSION_INFO_STRING\=\"@\(\#\)PROGRAM:Runner\ \ PROJECT:Runner-9\"
+    export WATCHKIT_2_SUPPORT_FOLDER_PATH\=/Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/BuildProductsPath/WatchKitSupport2
+    export WORKSPACE_DIR\=/Users/runner/work/auto-korea/auto-korea/app/ios
+    export WRAPPER_EXTENSION\=app
+    export WRAPPER_NAME\=Runner.app
+    export WRAPPER_SUFFIX\=.app
+    export WRAP_ASSET_PACKS_IN_SEPARATE_DIRECTORIES\=NO
+    export XCODE_APP_SUPPORT_DIR\=/Applications/Xcode_26.3.app/Contents/Developer/Library/Xcode
+    export XCODE_PRODUCT_BUILD_VERSION\=17C529
+    export XCODE_VERSION_ACTUAL\=2630
+    export XCODE_VERSION_MAJOR\=2600
+    export XCODE_VERSION_MINOR\=2630
+    export XPCSERVICES_FOLDER_PATH\=Runner.app/XPCServices
+    export YACC\=yacc
+    export _DISCOVER_COMMAND_LINE_LINKER_INPUTS\=YES
+    export _DISCOVER_COMMAND_LINE_LINKER_INPUTS_INCLUDE_WL\=YES
+    export _LD_MULTIARCH\=YES
+    export _WRAPPER_CONTENTS_DIR_SHALLOW_BUNDLE_NO\=/Contents
+    export _WRAPPER_PARENT_PATH_SHALLOW_BUNDLE_NO\=/..
+    export _WRAPPER_RESOURCES_DIR_SHALLOW_BUNDLE_NO\=/Resources
+    export __DIAGNOSE_DEPRECATED_ARCHS\=YES
+    export __IS_NOT_MACOS\=YES
+    export __IS_NOT_MACOS_macosx\=NO
+    export __IS_NOT_SIMULATOR\=YES
+    export __IS_NOT_SIMULATOR_simulator\=NO
+    export arch\=undefined_arch
+    export variant\=normal
+    /bin/sh -c /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/IntermediateBuildFilesPath/Runner.build/Release-iphoneos/Runner.build/Script-3B06AD1E1E4923F5004D2608.sh
+
+ValidateEmbeddedBinary /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app/PlugIns/AutoKoreaWidget.appex (in target 'Runner' from project 'Runner')
+    cd /Users/runner/work/auto-korea/auto-korea/app/ios
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app/PlugIns/AutoKoreaWidget.appex -info-plist-path /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app/Info.plist
+
+GenerateDSYMFile /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/BuildProductsPath/Release-iphoneos/Runner.app.dSYM /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app/Runner (in target 'Runner' from project 'Runner')
+    cd /Users/runner/work/auto-korea/auto-korea/app/ios
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app/Runner -o /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/BuildProductsPath/Release-iphoneos/Runner.app.dSYM
+
+CopySwiftLibs /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app (in target 'Runner' from project 'Runner')
+    cd /Users/runner/work/auto-korea/auto-korea/app/ios
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app/Runner --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app/Frameworks --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app/PlugIns --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app/SystemExtensions --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app/Extensions --platform iphoneos --toolchain /Users/runner/Library/Developer/DVTDownloads/MetalToolchain/mounts/058e1b31129b642e40598a87b55aa54b2a29e538/Metal.xctoolchain --toolchain /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app/Frameworks --unsigned-destination /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/BuildProductsPath/SwiftSupport --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/IntermediateBuildFilesPath/Runner.build/Release-iphoneos/Runner.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'Runner' from project 'Runner')
+    cd /Users/runner/work/auto-korea/auto-korea/app/ios
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Users/runner/Library/Developer/DVTDownloads/MetalToolchain/mounts/058e1b31129b642e40598a87b55aa54b2a29e538/Metal.xctoolchain --module-name Runner --sdk-root /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk --xcode-version 17C529 --platform-family iOS --deployment-target 15.0 --bundle-identifier com.besnikbegunca.autokorea --output /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app --target-triple arm64-apple-ios15.0 --binary-file /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app/Runner --dependency-file /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/IntermediateBuildFilesPath/Runner.build/Release-iphoneos/Runner.build/Objects-normal/arm64/Runner_dependency_info.dat --stringsdata-file /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/IntermediateBuildFilesPath/Runner.build/Release-iphoneos/Runner.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/IntermediateBuildFilesPath/Runner.build/Release-iphoneos/Runner.build/Objects-normal/arm64/Runner.SwiftFileList --metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/IntermediateBuildFilesPath/Runner.build/Release-iphoneos/Runner.build/Runner.DependencyMetadataFileList --static-metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/IntermediateBuildFilesPath/Runner.build/Release-iphoneos/Runner.build/Runner.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/IntermediateBuildFilesPath/Runner.build/Release-iphoneos/Runner.build/Objects-normal/arm64/Runner.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-30 19:04:00.658 appintentsmetadataprocessor[26612:74837] Starting appintentsmetadataprocessor export
+2026-12-30 19:04:02.643 appintentsmetadataprocessor[26612:74837] Extracted no relevant App Intents symbols, skipping writing output
+
+AppIntentsSSUTraining (in target 'Runner' from project 'Runner')
+    cd /Users/runner/work/auto-korea/auto-korea/app/ios
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app/Info.plist --temp-dir-path /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/IntermediateBuildFilesPath/Runner.build/Release-iphoneos/Runner.build/ssu --bundle-id com.besnikbegunca.autokorea --product-path /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app --extracted-metadata-path /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app/Metadata.appintents --deployment-postprocessing --metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/IntermediateBuildFilesPath/Runner.build/Release-iphoneos/Runner.build/Runner.DependencyMetadataFileList --archive-ssu-assets
+2026-12-30 19:04:02.734 appintentsnltrainingprocessor[26646:74928] Parsing options for appintentsnltrainingprocessor
+2026-12-30 19:04:02.736 appintentsnltrainingprocessor[26646:74928] No AppShortcuts found - Skipping.
+
+Strip /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app/Runner (in target 'Runner' from project 'Runner')
+    cd /Users/runner/work/auto-korea/auto-korea/app/ios
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -D /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app/Runner
+
+SetOwnerAndGroup runner:staff /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app (in target 'Runner' from project 'Runner')
+    cd /Users/runner/work/auto-korea/auto-korea/app/ios
+    /usr/sbin/chown -RH runner:staff /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app
+
+SetMode u+w,go-w,a+rX /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app (in target 'Runner' from project 'Runner')
+    cd /Users/runner/work/auto-korea/auto-korea/app/ios
+    /bin/chmod -RH u+w,go-w,a+rX /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app
+
+RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app (in target 'Runner' from project 'Runner')
+    cd /Users/runner/work/auto-korea/auto-korea/app/ios
+    builtin-RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app
+
+Validate /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app (in target 'Runner' from project 'Runner')
+    cd /Users/runner/work/auto-korea/auto-korea/app/ios
+    builtin-validationUtility /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app -validate-for-store -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app (in target 'Runner' from project 'Runner')
+    cd /Users/runner/work/auto-korea/auto-korea/app/ios
+    /usr/bin/touch -c /Users/runner/Library/Developer/Xcode/DerivedData/Runner-fhsdendfweebpxfxpfzayajldbob/Build/Intermediates.noindex/ArchiveIntermediates/Runner/InstallationBuildProductsLocation/Applications/Runner.app
+
+note: Run script build phase 'Run Script' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Runner' from project 'Runner')
+note: Run script build phase 'Thin Binary' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Runner' from project 'Runner')
+** ARCHIVE SUCCEEDED **
+
+2026-12-30 19:04:09.349 xcodebuild[26766:75308] [MT] IDEDistribution: -[IDEDistributionLogging _createLoggingBundleAtPath:]: Created bundle at path "/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/Runner_2026-12-30_19-04-09.341.xcdistributionlogs".
+Exported Runner to: /Users/runner/work/auto-korea/auto-korea/app/build/prova
+** EXPORT SUCCEEDED **
+
+{
+  "application-identifier" => "BZLY382S54.com.besnikbegunca.autokorea"
+  "aps-environment" => "production"
+  "beta-reports-active" => 1
+  "com.apple.developer.team-identifier" => "BZLY382S54"
+  "get-task-allow" => 0
+  "keychain-access-groups" => [
+    0 => "BZLY382S54.com.besnikbegunca.autokorea"
+    1 => "BZLY382S54.com.besnikbegunca.autokorea.shared"
+  ]
+}
+{
+  "application-identifier" => "BZLY382S54.com.besnikbegunca.autokorea.widget"
+  "beta-reports-active" => 1
+  "com.apple.developer.team-identifier" => "BZLY382S54"
+  "get-task-allow" => 0
+  "keychain-access-groups" => [
+    0 => "BZLY382S54.com.besnikbegunca.autokorea.widget"
+    1 => "BZLY382S54.com.besnikbegunca.autokorea.shared"
+  ]
+}
+2026-12-30 19:05:10.268 xcodebuild[28151:79130] [MT] IDEDistribution: -[IDEDistributionLogging _createLoggingBundleAtPath:]: Created bundle at path "/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/Runner_2026-12-30_19-05-10.255.xcdistributionlogs".
+2026-12-30 19:05:49.357 xcodebuild[28151:79130] Starting upload
+2026-12-30 19:05:49.911 xcodebuild[28151:79678] Progress 0%: Making copy of ‘autokorea.ipa’…
+2026-12-30 19:05:49.913 xcodebuild[28151:79678] Progress 0%: Making copy of ‘autokorea.ipa’…
+2026-12-30 19:05:49.917 xcodebuild[28151:79678] Progress 0%: Preparing to upload ‘autokorea.ipa’…
+2026-12-30 19:05:50.046 xcodebuild[28151:79678] Progress 0%: Analyzing package…
+2026-12-30 19:06:15.830 xcodebuild[28151:79685] Progress 0%: Sending analysis to App Store Connect…
+2026-12-30 19:06:16.917 xcodebuild[28151:79685] Progress 0%: Waiting for App Store Connect analysis response…
+2026-12-30 19:06:38.329 xcodebuild[28151:79685] Progress 0%: Sending SPI analysis to App Store Connect…
+2026-12-30 19:06:39.553 xcodebuild[28151:79685] Progress 0%: Waiting for App Store Connect SPI analysis response…
+2026-12-30 19:06:51.776 xcodebuild[28151:79685] Progress 0%: Requesting upload instructions from App Store Connect…
+2026-12-30 19:06:52.072 xcodebuild[28151:79685] Progress 0%: Preparing file for upload to App Store Connect…
+2026-12-30 19:06:52.099 xcodebuild[28151:79685] Progress 0%: Preparing file for upload to App Store Connect…
+2026-12-30 19:06:52.100 xcodebuild[28151:79685] Progress 0%: Uploading to App Store Connect…
+2026-12-30 19:06:52.612 xcodebuild[28151:79685] Progress 9%: Uploading to App Store Connect…
+2026-12-30 19:06:52.614 xcodebuild[28151:79685] Progress 9%: Uploading to App Store Connect…
+2026-12-30 19:06:53.133 xcodebuild[28151:79685] Progress 70%: Uploading to App Store Connect…
+2026-12-30 19:06:53.134 xcodebuild[28151:79685] Progress 70%: Uploading to App Store Connect…
+2026-12-30 19:06:53.672 xcodebuild[28151:79685] Progress 70%: Completing upload…
+2026-12-30 19:06:54.720 xcodebuild[28151:79685] Progress 70%: Waiting for package to begin processing…
+2026-12-30 19:06:54.906 xcodebuild[28151:79685] Progress 70%: Uploaded package is processing.
+2026-12-30 19:06:54.919 xcodebuild[28151:79685] Progress 70%: Upload succeeded.
+warning: exportArchive App Store Connect Warning. SDK version issue. This app was built with the iOS 26.2 SDK. Starting April 2027, iOS and iPadOS apps must be built with the iOS 27 SDK or later, included in Xcode 27 or later, in order to be uploaded to App Store Connect or submitted for distribution.
+
+Uploaded Runner
+** EXPORT SUCCEEDED **
+
