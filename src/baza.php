@@ -2,6 +2,7 @@
 /** Databaza (SQLite) dhe të gjitha pyetjet që i duhen faqes. */
 require_once __DIR__ . '/njoftimet.php';
 require_once __DIR__ . '/fatura.php';
+require_once __DIR__ . '/kartat.php';
 
 const STATUSET = ['aktive' => 'Aktive', 'rezervuar' => 'E rezervuar', 'shitur' => 'E shitur', 'fshehur' => 'E fshehur'];
 const KERKESA_STATUSET = ['re' => 'E re', 'kontaktuar' => 'Kontaktuar', 'proces' => 'Në proces', 'mbyllur' => 'Mbyllur'];
@@ -32,6 +33,7 @@ function db(): PDO
     if ((int) $p->query('PRAGMA user_version')->fetchColumn() < 3) shto_porosite($p);
     if ((int) $p->query('PRAGMA user_version')->fetchColumn() < 4) shto_njoftimet($p);
     if ((int) $p->query('PRAGMA user_version')->fetchColumn() < 5) shto_faturat($p);
+    if ((int) $p->query('PRAGMA user_version')->fetchColumn() < 6) shto_kartat($p);
     return $p;
 }
 

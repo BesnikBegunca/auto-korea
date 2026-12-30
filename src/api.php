@@ -22,6 +22,7 @@ function api_rruget(string $r, bool $post): never
         $r === '/kerkesa' && $post => ruaj_kerkesen(true),
         $r === '/porosia' && $post => api_porosia(),
         $r === '/porosia/fatura' && $post => api_fatura(),
+        $r === '/porosia/karta' && $post => api_karta(),
         $r === '/pajisja' && $post => api_pajisja(),
         $r === '/pajisja/hiq' && $post => api_pajisja_hiq(),
         default => json(['ok' => false, 'gabimi' => 'Nuk u gjet.'], 404),

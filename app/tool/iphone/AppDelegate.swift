@@ -15,6 +15,7 @@ import WidgetKit
     let ok = super.application(application, didFinishLaunchingWithOptions: launchOptions)
     // Pas super, që prekja e njoftimit të vijë te ne edhe kur aplikacioni ishte i mbyllur
     UNUserNotificationCenter.current().delegate = njoftimet
+    if #available(iOS 16.2, *) { KartaKycur.degjo() }
     return ok
   }
 
@@ -104,25 +105,72 @@ final class Njoftimet: NSObject, UNUserNotificationCenterDelegate {
   }
 }
 
-/// Karta e madhe në ekranin e kyçur. iOS e mban deri 12 orë, prandaj kthehet kur hapet aplikacioni ose lëviz porosia.
+/// Adresat e kartës shkojnë te serveri, që ajo të lëvizë edhe me aplikacionin e mbyllur.
+enum Serveri {
+  static func dergo(_ t: [String: String]) async {
+    guard let u = URL(string: "https://auto-korea-production.up.railway.app/api/porosia/karta"), let b = try? JSONSerialization.data(withJSONObject: t) else { return }
+    var r = URLRequest(url: u)
+    r.httpMethod = "POST"
+    r.httpBody = b
+    r.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    r.setValue("application/json", forHTTPHeaderField: "Accept")
+    _ = try? await URLSession.shared.data(for: r)
+  }
+}
+
+/// Karta e madhe në ekranin e kyçur dhe Dynamic Island. iOS e mban deri 12 orë, prandaj hapet prapë kur hapet
+/// aplikacioni ose, nga iOS 17.2, kur serveri njofton hapin e ri.
 @available(iOS 16.2, *)
 enum KartaKycur {
+  private static var ndiqen = Set<String>()
+  private static let d = UserDefaults.standard
+
+  static func degjo() {
+    for a in Activity<PorosiaAttributes>.activities { ndiq(a) }
+    Task { for await a in Activity<PorosiaAttributes>.activityUpdates { ndiq(a) } }
+    if #available(iOS 17.2, *) {
+      Task {
+        for await t in Activity<PorosiaAttributes>.pushToStartTokenUpdates {
+          d.set(hex(t), forKey: "fillimi")
+          await fillimi(Depo.lexo()?.kodi)
+        }
+      }
+    }
+  }
+
+  private static func hex(_ t: Data) -> String { t.map { String(format: "%02x", $0) }.joined() }
+
+  /// Me këtë adresë serveri e hap kartën prapë; pa kod, serveri e harron.
+  private static func fillimi(_ kodi: String?) async {
+    guard let f = d.string(forKey: "fillimi") else { return }
+    await Serveri.dergo(["token": f, "lloji": "fillimi", "kodi": kodi ?? ""])
+  }
+
+  private static func ndiq(_ a: Activity<PorosiaAttributes>) {
+    DispatchQueue.main.async {
+      guard ndiqen.insert(a.id).inserted else { return }
+      Task { for await t in a.pushTokenUpdates { await Serveri.dergo(["token": hex(t), "lloji": "karta", "kodi": a.attributes.kodi]) } }
+    }
+  }
+
   static func ndrysho(_ p: Porosia?) {
+    Task { await fillimi(p?.kodi) }
     let l = Activity<PorosiaAttributes>.activities
     for a in l where p == nil || a.attributes.kodi != p?.kodi { Task { await a.end(nil, dismissalPolicy: .immediate) } }
     guard let p else { return }
     let neser = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: Date()))
-    let gj = ActivityContent(state: PorosiaAttributes.ContentState(hapi: p.hapi, arrin: Porosia.data(p.arrin)), staleDate: neser)
+    let gj = ActivityContent(state: PorosiaAttributes.ContentState(hapi: p.hapi, arrin: p.arrin ?? ""), staleDate: neser)
     if let a = l.first(where: { $0.attributes.kodi == p.kodi && ($0.activityState == .active || $0.activityState == .stale) }) {
       Task { p.hapi >= 4 ? await a.end(gj, dismissalPolicy: .default) : await a.update(gj) }
       return
     }
     // Nëse klienti e hoqi vetë, nuk ia kthejmë të njëjtën ditë pa ndonjë ndryshim
-    let d = UserDefaults.standard, shenja = "\(p.kodi)-\(p.hapi)"
+    let shenja = "\(p.kodi)-\(p.hapi)"
     if d.string(forKey: "karta") == shenja, Date().timeIntervalSince1970 - d.double(forKey: "karta_koha") < 14 * 3600 { return }
     guard ActivityAuthorizationInfo().areActivitiesEnabled, p.hapi < 4 else { return }
     do {
-      _ = try Activity.request(attributes: PorosiaAttributes(kodi: p.kodi, vetura: p.vetura), content: gj, pushType: nil)
+      let a = try Activity.request(attributes: PorosiaAttributes(kodi: p.kodi, vetura: p.vetura), content: gj, pushType: .token)
+      ndiq(a)
       d.set(shenja, forKey: "karta")
       d.set(Date().timeIntervalSince1970, forKey: "karta_koha")
     } catch {

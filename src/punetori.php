@@ -24,6 +24,7 @@ do {
     if (time() - $minuta >= 30) {
         $minuta = time();
         krahaso_ndryshimet();
+        if (apns_gati()) levize_kartat();
     }
     if (apns_gati()) dergo_radhen();
     if (time() - $dhjete >= 300) {

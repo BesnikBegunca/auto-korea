@@ -127,13 +127,13 @@ extension View {
 struct PorosiaLive: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: PorosiaAttributes.self) { c in
-      KartaPorosise(vetura: c.attributes.vetura, hapi: c.state.hapi, dite: Porosia.dite(c.state.arrin, hapi: c.state.hapi, nga: Date()))
+      KartaPorosise(vetura: c.attributes.vetura, hapi: c.state.hapi, dite: Porosia.dite(Porosia.data(c.state.arrin), hapi: c.state.hapi, nga: Date()))
         .padding(.horizontal, 20).padding(.vertical, 16)
         .frame(height: 158)
         .activityBackgroundTint(Ng.ink.opacity(0.94))
         .activitySystemActionForegroundColor(.white)
     } dynamicIsland: { c in
-      let h = c.state.hapi, d = Porosia.dite(c.state.arrin, hapi: h, nga: Date())
+      let h = c.state.hapi, d = Porosia.dite(Porosia.data(c.state.arrin), hapi: h, nga: Date())
       return DynamicIsland {
         DynamicIslandExpandedRegion(.leading) {
           Text(Porosia.titulli(h)).font(.fig(17, 700)).lineLimit(1).minimumScaleFactor(0.7).padding(.leading, 6)

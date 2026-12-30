@@ -172,13 +172,13 @@ function apns_jwt(): string
     return $j = $koka . '.' . b64url($o);
 }
 
-function apns_dergo(string $token, string $titulli, string $teksti, array $te): array
+function apns_dergo(string $token, string $titulli, string $teksti, array $te, ?array $karta = null): array
 {
     static $c = null;
     $c ??= curl_init();
     curl_setopt_array($c, [CURLOPT_URL => (getenv('APNS_ADRESA') ?: 'https://api.push.apple.com') . '/3/device/' . $token, CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_2_0, CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_CONNECTTIMEOUT => 5,
-        CURLOPT_POSTFIELDS => json_encode(['aps' => ['alert' => ['title' => $titulli, 'body' => $teksti], 'sound' => 'default', 'thread-id' => $te['lloji'] ?? 'auto']] + $te, JSON_UNESCAPED_UNICODE),
-        CURLOPT_HTTPHEADER => ['authorization: bearer ' . apns_jwt(), 'apns-topic: ' . APNS_TEMA, 'apns-push-type: alert', 'apns-priority: 10', 'apns-expiration: ' . (time() + 86400), 'content-type: application/json']]);
+        CURLOPT_POSTFIELDS => json_encode($karta ?? ['aps' => ['alert' => ['title' => $titulli, 'body' => $teksti], 'sound' => 'default', 'thread-id' => $te['lloji'] ?? 'auto']] + $te, JSON_UNESCAPED_UNICODE),
+        CURLOPT_HTTPHEADER => ['authorization: bearer ' . apns_jwt(), 'apns-topic: ' . APNS_TEMA . ($karta ? '.push-type.liveactivity' : ''), 'apns-push-type: ' . ($karta ? 'liveactivity' : 'alert'), 'apns-priority: 10', 'apns-expiration: ' . (time() + 86400), 'content-type: application/json']]);
     $b = curl_exec($c);
     $k = (int) curl_getinfo($c, CURLINFO_RESPONSE_CODE);
     return [$b === false ? 0 : $k, $b === false ? curl_error($c) : (string) (json_decode($b, true)['reason'] ?? '')];
