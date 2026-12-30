@@ -2,12 +2,16 @@ import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'api.dart';
 import 'gjendja.dart';
+
+/// Në kompjuter aplikacioni është paneli i pronarit.
+bool get kompjuter => defaultTargetPlatform == TargetPlatform.windows || defaultTargetPlatform == TargetPlatform.macOS;
 
 class N {
   static const ink = Color(0xFF151619), ink2 = Color(0xFF2A2C31), toka = Color(0xFFF1F2F4), hiri = Color(0xFF565A63), teksti = Color(0xFF44474F), vija = Color(0xFFDDDFE4), vija2 = Color(0xFFC9CCD3);
@@ -101,14 +105,16 @@ class _PrekState extends State<Prek> {
         enabled: widget.onTap != null,
         selected: widget.zgjedhur,
         label: widget.etiketa,
-        child: GestureDetector(
+        child: MouseRegion(
+            cursor: widget.onTap == null ? MouseCursor.defer : SystemMouseCursors.click,
+            child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: widget.onTap,
           onTapDown: widget.onTap == null ? null : (_) => _v(true),
           onTapUp: (_) => _v(false),
           onTapCancel: () => _v(false),
           child: AnimatedOpacity(opacity: _p ? .62 : 1, duration: const Duration(milliseconds: 90), child: widget.child),
-        ),
+        )),
       );
 }
 
@@ -350,8 +356,13 @@ void njofto(BuildContext c, String t) {
   ScaffoldMessenger.of(c)
     ..clearSnackBars()
     ..showSnackBar(SnackBar(
-        content: Text(t, style: shkrim(m: 16, w: t6, c: Colors.white)), backgroundColor: N.ink, behavior: SnackBarBehavior.floating, margin: const EdgeInsets.fromLTRB(16, 0, 16, 100), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))));
+        content: Text(t, style: shkrim(m: 16, w: t6, c: Colors.white)), backgroundColor: N.ink, behavior: SnackBarBehavior.floating, width: MediaQuery.sizeOf(c).width >= 760 ? 480 : null, margin: MediaQuery.sizeOf(c).width >= 760 ? null : const EdgeInsets.fromLTRB(16, 0, 16, 100), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))));
 }
+
+/// Faqe në telefon, dritare e vogël në kompjuter.
+Future<T?> hapFaqen<T>(BuildContext c, Widget w) => MediaQuery.sizeOf(c).width < 760
+    ? Navigator.push<T>(c, faqe<T>(w))
+    : showDialog<T>(context: c, barrierColor: const Color(0x80151619), builder: (_) => Dialog(clipBehavior: Clip.antiAlias, backgroundColor: N.toka, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)), child: SizedBox(width: 480, height: 760, child: w)));
 
 Route<T> faqe<T>(Widget w) => CupertinoPageRoute<T>(builder: (_) => w);
 

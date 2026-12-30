@@ -47,6 +47,7 @@ match (true) {
     (bool) preg_match('#^/vetura/(\d{1,9})(?:-[a-z0-9-]*)?$#', $rruga, $m) => faqja_vetura((int) $m[1]),
     (bool) preg_match('#^/vetura/e(\d{7,9})(?:-[a-z0-9-]*)?$#', $rruga, $m) => faqja_live((int) $m[1]),
     (bool) preg_match('#^/raporti/(\d{1,9})$#', $rruga, $m) => faqja_raporti((int) $m[1]),
+    (bool) preg_match('#^/fatura/([A-Za-z0-9_-]{20})$#', $rruga, $m) => faqja_fatura($m[1]),
     $rruga === '/kerkesa' && $post => ruaj_kerkesen(),
     $rruga === '/garancioni' => pamja('garancioni', ['titulli' => 'Garancioni']),
     $rruga === '/te-dorezuara' => pamja('dorezuara', ['titulli' => 'Vetura të dorëzuara']),

@@ -1,0 +1,56 @@
+# Ndërton panelin për Windows dhe e lë instaluesin te dega "windows".
+# Nis: shtyrje te dega "ndertimi-windows", ose Actions → "Windows" → Run workflow.
+name: Windows
+on:
+  push:
+    branches: ["ndertimi-windows"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: windows
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults: { run: { working-directory: app, shell: bash } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: Ndërto
+        run: |
+          mkdir -p ../dist; set -o pipefail
+          { flutter create --platforms=windows --org com.besnikbegunca --project-name autokorea . && dart run tool/setup.dart \
+            && flutter pub get && dart run flutter_launcher_icons -f tool/ikona-windows.yaml \
+            && flutter build windows --release --build-name 1.0.0 --build-number "$GITHUB_RUN_NUMBER"; } 2>&1 | tee ../dist/log.txt
+      - name: Shto bibliotekat e Visual C++
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          $crt = Get-ChildItem "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" -Directory | Where-Object FullName -NotMatch 'debug' | Sort-Object FullName | Select-Object -Last 1
+          foreach ($f in 'msvcp140.dll','vcruntime140.dll','vcruntime140_1.dll') { Copy-Item "$($crt.FullName)\$f" build\windows\x64\runner\Release -ErrorAction Stop }
+      - name: Instaluesi dhe prova e hapjes
+        shell: pwsh
+        working-directory: .
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "/DVersion=1.0.0" ci\windows.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Start-Process dist\Auto-Korea-Windows.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/CURRENTUSER' -Wait
+          $p = Start-Process "$env:LOCALAPPDATA\Programs\Auto Korea\autokorea.exe" -PassThru
+          Start-Sleep 14
+          if ($p.HasExited) { throw "Aplikacioni u mbyll me kodin $($p.ExitCode)" }
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $m = New-Object System.Drawing.Bitmap $b.Width,$b.Height
+          [System.Drawing.Graphics]::FromImage($m).CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size); $m.Save("$pwd\dist\ekrani.png")
+          Stop-Process -Id $p.Id
+      - name: Ruaj te dega "windows"
+        if: always()
+        working-directory: dist
+        run: |
+          git init -q -b windows; echo "$GITHUB_SHA" > commit.txt; git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "$GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" windows

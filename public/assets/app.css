@@ -123,3 +123,5 @@ select.zgj-f{position:absolute!important;width:1px!important;height:1px!importan
 @media(prefers-reduced-motion:reduce){.zm{animation:none}}
 /* Fjalëkalimi */
 .pw{max-width:340px}.pw-f{position:relative;display:block}.fusha .pw-f input{padding-right:76px}.pw-f button{position:absolute;right:5px;top:5px;bottom:5px;border:0;background:none;padding:0 11px;font-size:14px;font-weight:600;color:var(--t2);border-radius:9px}.pw-f button:hover{color:var(--i)}
+
+.tabela-f{margin:8px 0;max-width:560px}.tabela-f div{display:flex;justify-content:space-between;gap:20px;padding:13px 0;border-bottom:1.5px solid var(--v)}.tabela-f dt{color:var(--t2)}.tabela-f dd{margin:0;font-weight:700;text-align:right}

@@ -9,7 +9,7 @@ function api_rruget(string $r, bool $post): never
     header('X-Robots-Tag: noindex');
     $_SERVER['HTTP_ACCEPT'] = 'application/json';
     if ($post && !$_POST) {
-        $b = json_decode((string) file_get_contents('php://input', false, null, 0, 20000), true);
+        $b = json_decode((string) file_get_contents('php://input', false, null, 0, 200000), true);
         $_POST = is_array($b) ? $b : [];
     }
     if (str_starts_with($r, '/admin/')) api_admin(substr($r, 6), $post);
@@ -21,6 +21,7 @@ function api_rruget(string $r, bool $post): never
         $r === '/cmimet' && $post => api_cmimet(),
         $r === '/kerkesa' && $post => ruaj_kerkesen(true),
         $r === '/porosia' && $post => api_porosia(),
+        $r === '/porosia/fatura' && $post => api_fatura(),
         $r === '/pajisja' && $post => api_pajisja(),
         $r === '/pajisja/hiq' && $post => api_pajisja_hiq(),
         default => json(['ok' => false, 'gabimi' => 'Nuk u gjet.'], 404),
@@ -105,17 +106,26 @@ function kod_i_ri(): string
 function porosia_json(array $p, bool $admin = false): array
 {
     $o = ['kodi' => $p['kodi'], 'vetura' => $p['vetura_emri'], 'vetura_id' => $p['vetura_id'] === null ? null : (int) $p['vetura_id'], 'cmimi' => $p['cmimi'] === null ? null : (int) $p['cmimi'], 'hapi' => (int) $p['hapi'],
-        'datat' => (object) (json_decode($p['datat'], true) ?: []), 'arrin' => $p['arrin'], 'shenimi' => $p['shenimi'], 'fotot' => array_map(fn($f) => str_starts_with($f, '/') ? adresa_baze() . $f : $f, json_decode($p['fotot'], true) ?: []), 'kopertina' => $p['kopertina']];
+        'datat' => (object) (json_decode($p['datat'], true) ?: []), 'arrin' => $p['arrin'], 'shenimi' => $p['shenimi'], 'fotot' => array_map(fn($f) => str_starts_with($f, '/') ? adresa_baze() . $f : $f, json_decode($p['fotot'], true) ?: []), 'kopertina' => $p['kopertina'],
+        'fatura' => ($f = fatura_e_porosise((int) $p['id'])) ? fatura_permbledhje($f) : null];
     return $admin ? $o + ['id' => (int) $p['id'], 'klienti' => $p['klienti'], 'telefoni' => $p['telefoni']] : $o;
 }
 
-function api_porosia(): never
+function porosia_me_kod(): array
 {
     if (!kufizo('porosia', 60, 3600)) json(['ok' => false, 'gabimi' => 'Shumë përpjekje. Provoni më vonë.'], 429);
     $k = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) ($_POST['kodi'] ?? '')));
     $p = strlen($k) === 8 ? pyet('SELECT * FROM porosite WHERE kodi=?', [$k])->fetch() : null;
     if (!$p) { usleep(300000); json(['ok' => false, 'gabimi' => 'Ky kod nuk u gjet. Kontrollojeni edhe një herë.'], 404); }
-    json(['ok' => true, 'porosia' => porosia_json($p)]);
+    return $p;
+}
+
+function api_porosia(): never { json(['ok' => true, 'porosia' => porosia_json(porosia_me_kod())]); }
+
+function api_fatura(): never
+{
+    $f = fatura_e_porosise((int) porosia_me_kod()['id']);
+    dergo_faturen($f['nr'] ?? '', is_string($_POST['lloji'] ?? null) ? $_POST['lloji'] : '');
 }
 
 /** Hap porosi për një veturë; kthen rreshtin. */
@@ -131,7 +141,7 @@ function ndrysho_porosine(int $id, int $hapi, ?string $arrin, ?string $shenimi):
 {
     $p = pyet('SELECT * FROM porosite WHERE id=?', [$id])->fetch();
     if (!$p) return null;
-    $hapi = max(0, min(count(HAPAT) - 1, $hapi));
+    $hapi = fatura_e_porosise($id) ? (int) $p['hapi'] : max(0, min(count(HAPAT) - 1, $hapi)); // me faturë hapi nuk kthehet
     $d = json_decode($p['datat'], true) ?: [];
     for ($i = (int) $p['hapi'] + 1; $i <= $hapi; $i++) $d[(string) $i] ??= date('Y-m-d');
     $d = array_filter($d, fn($k) => (int) $k <= $hapi, ARRAY_FILTER_USE_KEY);
@@ -188,6 +198,26 @@ function api_admin(string $r, bool $post): never
         $p = pyet('SELECT * FROM porosite WHERE kerkesa_id=?', [$k['id']])->fetch() ?: hap_porosi($k['emri'], $k['telefoni'], $k['vetura_id'] ? vetura((int) $k['vetura_id']) : null, $k['vetura_cmimi'] === null ? null : (int) $k['vetura_cmimi'], (int) $k['id']);
         pyet("UPDATE kerkesat SET statusi='proces' WHERE id=?", [$k['id']]);
         json(['ok' => true, 'porosia' => porosia_json($p, true)]);
+    }
+    if ($r === '/porosite' && $post) {
+        $e = numer_ose_null_gjate(is_string($_POST['vetura'] ?? null) ? $_POST['vetura'] : '');
+        $v = $e && ($id = live_vetura($e)) ? vetura($id) : null;
+        $emri = is_string($_POST['klienti'] ?? null) ? mb_substr(trim($_POST['klienti']), 0, 80) : '';
+        if (mb_strlen($emri) < 2) json(['ok' => false, 'gabimi' => 'Shkruani emrin e klientit.'], 422);
+        if (!$v) json(['ok' => false, 'gabimi' => 'Vetura nuk u gjet. Ngjisni lidhjen ose ID-në e saj.'], 422);
+        json(['ok' => true, 'porosia' => porosia_json(hap_porosi($emri, telefoni_i_paster(is_string($_POST['telefoni'] ?? null) ? $_POST['telefoni'] : '') ?? '', $v, null), true)]);
+    }
+    if ($post && preg_match('#^/porosite/(\d+)/fatura$#', $r, $m)) {
+        $p = pyet('SELECT * FROM porosite WHERE id=?', [(int) $m[1]])->fetch();
+        if (!$p) json(['ok' => false, 'gabimi' => 'Porosia nuk u gjet.'], 404);
+        try { be_faturen($p, $_POST); } catch (InvalidArgumentException $e) { json(['ok' => false, 'gabimi' => $e->getMessage()], 409); }
+        json(['ok' => true, 'porosia' => porosia_json($p, true)]);
+    }
+    if ($r === '/faturat') json(['ok' => true, 'faturat' => faturat_krejt()]);
+    if (preg_match('#^/faturat/(\d{4}-\d{4,})\.(pdf|png)$#', $r, $m)) dergo_faturen($m[1], $m[2]);
+    if ($r === '/biznesi') {
+        if ($post && ($g = ruaj_biznesin($_POST))) json(['ok' => false, 'gabimi' => $g], 422);
+        json(['ok' => true, 'biznesi' => biznesi()]);
     }
     if ($r === '/porosite') json(['ok' => true, 'porosite' => array_map(fn($p) => porosia_json($p, true), pyet('SELECT * FROM porosite ORDER BY hapi=? , id DESC LIMIT 200', [count(HAPAT) - 1])->fetchAll())]);
     if ($post && preg_match('#^/porosite/(\d+)$#', $r, $m)) {

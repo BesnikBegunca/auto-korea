@@ -363,6 +363,9 @@ class Gjendja extends ChangeNotifier {
     if (t != null) api.thirr('/admin/dil', trupi: {}, token: t).ignore();
   }
 
+  Future<Uint8List> faturaPronarit(String nr, String lloji) => api.skedari('/admin/faturat/$nr.$lloji', token: token);
+  Future<Uint8List> faturaIme(String lloji) => api.skedari('/porosia/fatura', trupi: {'kodi': kodi, 'lloji': lloji});
+
   Future<Harta> admin(String rruga, {Map<String, String>? pyetja, Harta? trupi}) async {
     try {
       return await api.thirr('/admin$rruga', pyetja: pyetja, trupi: trupi, token: token);

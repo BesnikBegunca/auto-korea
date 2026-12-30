@@ -11,6 +11,8 @@
 <label class="fusha"><span>Foto para nisjes (<?= count($f) ?>)</span><input type="file" name="fotot[]" accept="image/jpeg,image/png,image/webp" multiple></label></div>
 <label class="fusha"><span>Shënim që e sheh klienti</span><textarea name="shenimi" rows="2" maxlength="1000"><?= h($p['shenimi']) ?></textarea></label>
 <p class="veprimet"><button class="btn">Ruaj</button><?php if ($p['telefoni']): ?><a class="btn-v" href="https://wa.me/<?= h(ltrim($p['telefoni'], '+')) ?>?text=<?= rawurlencode('Përshëndetje ' . $p['klienti'] . ', porosinë për ' . $p['vetura_emri'] . ' mund ta ndiqni në aplikacionin Auto Korea me kodin ' . $p['kodi'] . '.') ?>"><?= ikona('wa', 18) ?>Dërgoja kodin</a><?php endif ?></p></form>
+<?php if ($fa = fatura_e_porosise((int) $p['id'])): ?><p class="veprimet"><a class="btn-v" href="/admin/faturat/<?= $fa['nr'] ?>.pdf">Fatura <?= $fa['nr'] ?></a></p>
+<?php elseif ((int) $p['hapi'] === count(HAPAT) - 1): ?><form method="post" action="/admin/porosite/<?= $p['id'] ?>" class="ad-f"><?= csrf_fusha() ?><input type="hidden" name="veprimi" value="fatura"><label><span>Çmimi (€)</span><input name="cmimi" inputmode="numeric" value="<?= (int) $p['cmimi'] ?>" required></label><label><span>Dogana (€), bosh nëse paguhet veç</span><input name="dogana" inputmode="numeric"></label><button class="btn">Bëje faturën</button></form><?php endif ?>
 <form method="post" action="/admin/porosite/<?= $p['id'] ?>" data-konfirmo="Ta fshij porosinë <?= h($p['kodi']) ?>?"><?= csrf_fusha() ?><input type="hidden" name="veprimi" value="fshi"><button class="btn-t">Fshi porosinë</button></form>
 </article>
 <?php endforeach; if (!$l): ?><p class="kutia">Ende s'ka porosi. Hapeni nga një kërkesë, ose me butonin sipër.</p><?php endif ?>

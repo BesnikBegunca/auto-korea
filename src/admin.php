@@ -61,6 +61,8 @@ function admin_rruget(string $r, bool $post): void
         $r === '/kerkesat.csv' => admin_csv(),
         (bool) preg_match('#^/kerkesat/(\d+)$#', $r, $m) && $post => admin_kerkesa((int) $m[1]),
         $r === '/porosite' => admin_porosite($post),
+        $r === '/faturat' => admin_faturat($post),
+        (bool) preg_match('#^/faturat/(\d{4}-\d{4,})\.pdf$#', $r, $m) => dergo_faturen($m[1], 'pdf'),
         (bool) preg_match('#^/porosite/(\d+)$#', $r, $m) && $post => admin_porosia((int) $m[1]),
         $r === '/cilesimet' => admin_cilesimet($post),
         default => gabim(404, 'Kjo faqe nuk ekziston', ''),
@@ -340,9 +342,21 @@ function admin_porosite(bool $post): void
     admin_pamja('porosite', ['titulli' => 'Porositë', 'l' => pyet('SELECT * FROM porosite ORDER BY hapi=?, id DESC LIMIT 200', [count(HAPAT) - 1])->fetchAll()]);
 }
 
+function admin_faturat(bool $post): void
+{
+    if ($post) { $g = ruaj_biznesin($_POST); mesazh($g ?? 'Të dhënat u ruajtën.', $g ? 'keq' : 'mire'); shko('/admin/faturat'); }
+    admin_pamja('faturat', ['titulli' => 'Faturat', 'l' => faturat_krejt(), 'b' => biznesi()]);
+}
+
 function admin_porosia(int $id): never
 {
     if (($_POST['veprimi'] ?? '') === 'fshi') { pyet('DELETE FROM porosite WHERE id=?', [$id]); mesazh('Porosia u fshi.'); shko('/admin/porosite'); }
+    if (($_POST['veprimi'] ?? '') === 'fatura') {
+        $p = pyet('SELECT * FROM porosite WHERE id=?', [$id])->fetch();
+        $n = fn(string $k) => preg_replace('/\D/', '', (string) ($_POST[$k] ?? ''));
+        try { if ($p) { $f = be_faturen($p, ['cmimi' => $n('cmimi'), 'dogana' => $n('dogana')]); mesazh('Fatura ' . $f['nr'] . ' u bë.'); } } catch (InvalidArgumentException $e) { mesazh($e->getMessage(), 'keq'); }
+        shko("/admin/porosite#p$id");
+    }
     $p = ndrysho_porosine($id, (int) ($_POST['hapi'] ?? 0), (string) ($_POST['arrin'] ?? ''), (string) ($_POST['shenimi'] ?? ''));
     if ($p && !empty($_FILES['fotot']['name'][0])) {
         $f = json_decode($p['fotot'], true) ?: [];

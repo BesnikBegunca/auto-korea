@@ -37,6 +37,20 @@ class Api {
     }
   }
 
+  /// Skedar nga serveri (fatura), ose gabimi i tij.
+  Future<Uint8List> skedari(String rruga, {Harta? trupi, String? token}) async {
+    final uri = Uri.parse('$baza/api$rruga'), koka = {'Accept': 'application/json', if (trupi != null) 'Content-Type': 'application/json', if (token != null) 'Authorization': 'Bearer $token'};
+    try {
+      final r = await (trupi == null ? _klienti.get(uri, headers: koka) : _klienti.post(uri, headers: koka, body: jsonEncode(trupi))).timeout(const Duration(seconds: 40));
+      if (r.statusCode == 200) return r.bodyBytes;
+      throw ApiGabim(r.statusCode == 401 ? 'Duhet të hyni përsëri.' : 'Fatura nuk u hap. Provoni përsëri.', kodi: r.statusCode);
+    } on ApiGabim {
+      rethrow;
+    } catch (_) {
+      throw ApiGabim('Nuk ka lidhje. Kontrolloni internetin dhe provoni përsëri.');
+    }
+  }
+
   /// Bajtet e një fotoje, ose null kur ajo nuk hapet.
   Future<Uint8List?> foto(String url) async {
     try {

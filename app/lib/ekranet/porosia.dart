@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../api.dart';
 import '../gjendja.dart';
 import '../pamja.dart';
+import 'fatura.dart';
 import 'raporti.dart';
 import 'vetura.dart';
 
@@ -133,6 +134,7 @@ class _Ndjekja extends StatelessWidget {
         Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Column(children: [
+              if (p['fatura'] is Harta) ...[KartaFatures(Fatura(p['fatura'] as Harta), () => Navigator.push(context, faqe<void>(EkraniFatura(Fatura(p['fatura'] as Harta), merr: g.faturaIme)))), const SizedBox(height: 10)],
               if (id != null) ...[Butoni('Raporti teknik', () => _raporti(context, id), ikona: CupertinoIcons.doc_text, ngjyra: Colors.white), const SizedBox(height: 10)],
               Butoni('Pyet Egzonin', () => hapLidhjen(context, g.wa('Përshëndetje, kam një pyetje për porosinë ${p['kodi']} (${p['vetura']}).')), ikona: CupertinoIcons.chat_bubble),
               if (!fund) Padding(padding: const EdgeInsets.fromLTRB(6, 16, 6, 0), child: Text('E sheh edhe pa e hapur aplikacionin: mbaje shtypur ekranin e kyçur, Customize, dhe shtoje widget-in Auto Korea.', textAlign: TextAlign.center, style: shkrim(m: 15, c: N.hiri))),

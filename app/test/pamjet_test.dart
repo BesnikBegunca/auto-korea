@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:autokorea/api.dart';
 import 'package:autokorea/ekranet/admin.dart';
+import 'package:autokorea/ekranet/fatura.dart';
 import 'package:autokorea/ekranet/kerko.dart';
 import 'package:autokorea/ekranet/raporti.dart';
 import 'package:autokorea/ekranet/rezultatet.dart';
@@ -15,6 +16,7 @@ import 'package:autokorea/njoftimet.dart';
 import 'package:autokorea/pamja.dart';
 import 'package:autokorea/pdf.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -33,6 +35,9 @@ class ApiProve extends Api {
   }
 
   @override
+  Future<Uint8List> skedari(String rruga, {Harta? trupi, String? token}) async => File('test/te_dhena/fatura.png').readAsBytesSync();
+
+  @override
   Future<Harta> thirr(String rruga, {Map<String, String>? pyetja, Harta? trupi, String? token}) async {
     thirrjet.add((rruga, trupi ?? pyetja));
     if (rruga == '/veturat') return te(pyetja?['modeli'] == 'X5' ? 'bosh' : 'veturat');
@@ -46,6 +51,10 @@ class ApiProve extends Api {
     if (rruga == '/admin/hyr') return {'ok': true, 'token': 'x'};
     if (RegExp(r'^/admin/veturat/\d+$').hasMatch(rruga)) return {'ok': true, 'vetura': {...te('vetura-1')['vetura'] as Harta, 'cmimi': trupi!['cmimi'], 'statusi': trupi['statusi'], 'dore': true}};
     if (RegExp(r'^/admin/kerkesat/\d+$').hasMatch(rruga)) return {'ok': true};
+    if (RegExp(r'^/admin/porosite/\d+').hasMatch(rruga)) {
+      final p = (te('admin-porosite')['porosite'] as List).cast<Harta>().firstWhere((p) => rruga.contains('/${p['id']}'));
+      return {'ok': true, 'porosia': {...p, if (rruga.endsWith('/fatura')) 'fatura': {'nr': '2027-0001', 'data': '2027-01-05T10:00:00+01:00', 'kodi': p['kodi'], 'klienti': p['klienti'], 'vetura': p['vetura'], 'totali': trupi!['cmimi'] ?? 13100, 'nenshkruar': trupi['vijat'] != null}}};
+    }
     if (rruga.startsWith('/kerkesa')) return {'ok': true, 'wa': ''};
     if (RegExp(r'^/(vetura|raporti)/').hasMatch(rruga)) {
       final e = rruga.endsWith('/4') ? '4' : '1';
@@ -237,6 +246,74 @@ void main() {
     await t.pump(const Duration(milliseconds: 600));
     await shot(t, '18-admin-porosite');
   });
+  Future<void> fotoFatures(WidgetTester t) async {
+    await t.runAsync(() async {
+      await precacheImage(MemoryImage(File('test/te_dhena/fatura.png').readAsBytesSync()), key.currentContext!);
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    });
+    for (var i = 0; i < 4; i++) await t.pump(const Duration(milliseconds: 300));
+  }
+
+  testWidgets('21 fatura në telefon', (t) async {
+    final g = await hap(t, w: const EkraniAdmin(fillo: 2), token: 'x');
+    await t.scrollUntilVisible(find.text('Bëj faturën'), 300, scrollable: find.byType(Scrollable).hitTestable().first);
+    await t.tap(find.text('Bëj faturën'));
+    await t.pumpAndSettle();
+    await shot(t, '21-fatura-formulari');
+    await t.enterText(find.byType(TextField).hitTestable().last, '4.200');
+    await t.tap(find.text('Bëje faturën'));
+    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(seconds: 1));
+    await fotoFatures(t);
+    await shot(t, '22-fatura');
+    expect((g.api as ApiProve).thirrjet.last, ('/admin/porosite/3/fatura', {'cmimi': 13100, 'dogana': 4200}));
+    await t.tap(find.text('Nënshkruan marrësi'));
+    await t.pumpAndSettle();
+    final b = t.getRect(find.byKey(const ValueKey('nenshkrimi')));
+    final gj = await t.startGesture(b.centerLeft + const Offset(40, 20));
+    for (var i = 0; i < 24; i++) await gj.moveBy(Offset(9, i % 6 < 3 ? -12 : 12));
+    await gj.up();
+    await t.pump();
+    await shot(t, '23-nenshkrimi');
+    await t.tap(find.text('Nënshkruaj dhe vulose'));
+    await t.pump(const Duration(seconds: 1));
+    await fotoFatures(t);
+    expect(find.text('Nënshkruan marrësi'), findsNothing);
+    await shot(t, '24-fatura-nenshkruar');
+    await t.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('30 kompjuteri', (t) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    try {
+      const m = Size(1360, 820);
+      await hap(t, m: m, token: 'x', plot: false);
+      await shot(t, '30-pc-kerkesat');
+      for (final (i, e) in ['Çmimet', 'Porositë', 'Faturat'].indexed) {
+        await t.tap(find.text(e).first);
+        await t.pump(const Duration(milliseconds: 700));
+        await shot(t, '3${i + 1}-pc-${['cmimet', 'porosite', 'faturat'][i]}');
+      }
+      await t.tap(find.text('Arta B.').hitTestable().first);
+      await t.pump(const Duration(seconds: 1));
+      await fotoFatures(t);
+      await shot(t, '34-pc-fatura');
+      await t.pumpWidget(const SizedBox());
+      await hap(t, m: m, plot: false);
+      await shot(t, '35-pc-hyrja');
+      await t.pumpWidget(const SizedBox());
+      await hap(t, m: m, token: 'x', plot: false);
+      await t.tap(find.text('Çmimet').first);
+      await t.pump(const Duration(milliseconds: 700));
+      await t.tap(find.textContaining('Porsche Macan').hitTestable().first);
+      await t.pumpAndSettle();
+      await shot(t, '36-pc-cmimi');
+      await t.pumpWidget(const SizedBox());
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
+
   testWidgets('19 çmimi', (t) async {
     await hap(t, w: EkraniCmimi(te('vetura-1')['vetura'] as Harta), token: 'x');
     await t.tap(find.text('−200'));

@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -63,7 +65,8 @@ class Aplikacioni extends StatelessWidget {
           supportedLocales: const [Locale('sq'), Locale('en')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           builder: (c, w) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: MediaQuery.textScalerOf(c).clamp(maxScaleFactor: 1.3)), child: w!),
-          home: fillimi ?? Korniza(key: _korniza),
+          scrollBehavior: const MaterialScrollBehavior().copyWith(dragDevices: {...PointerDeviceKind.values}),
+          home: fillimi ?? (kompjuter ? const EkraniAdmin() : Korniza(key: _korniza)),
         ),
       );
 }
