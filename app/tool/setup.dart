@@ -32,7 +32,7 @@ void main() {
         .replaceFirst(RegExp(r'<key>CFBundleDevelopmentRegion</key>\s*<string>[^<]*</string>'), '<key>CFBundleDevelopmentRegion</key>\n\t<string>sq</string>');
   });
   // Njoftimet: kodi ynë në vend të atij të gatshmit.
-  File('tool/iphone/AppDelegate.swift').copySync('ios/Runner/AppDelegate.swift');
+  if (Directory('ios').existsSync()) File('tool/iphone/AppDelegate.swift').copySync('ios/Runner/AppDelegate.swift');
   // Dritarja në Windows.
   edit('windows/runner/main.cpp', (s) => s.replaceFirst(RegExp(r'window\.Create\(L"[^"]*"'), 'window.Create(L"Auto Korea"').replaceFirst(RegExp(r'Win32Window::Size size\(\d+, \d+\)'), 'Win32Window::Size size(1360, 860)'));
   // Vetëm iPhone.

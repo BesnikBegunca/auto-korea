@@ -176,13 +176,13 @@ class Butoni extends StatelessWidget {
         onTap: pret ? null : onTap,
         child: Container(
           constraints: BoxConstraints(minHeight: h),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          padding: EdgeInsets.symmetric(horizontal: h > 50 ? 14 : 10, vertical: 8),
           decoration: BoxDecoration(color: onTap == null && !pret ? N.vija : ngjyra, borderRadius: BorderRadius.circular(r)),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             if (pret) CupertinoActivityIndicator(color: ngjyraT) else ...[
               if (ikona != null) ...[Icon(ikona, size: 20, color: ngjyraT), const SizedBox(width: 9)],
               Flexible(
-                  child: teksti.contains(' ')
+                  child: teksti.contains(' ') && h > 50
                       ? Text(teksti, textAlign: TextAlign.center, style: shkrim(w: t7, c: onTap == null ? N.hiri : ngjyraT))
                       : FittedBox(fit: BoxFit.scaleDown, child: Text(teksti, style: shkrim(w: t7, c: onTap == null ? N.hiri : ngjyraT)))),
             ],
@@ -236,7 +236,7 @@ class RreshtCipash extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox(
       height: 46,
-      child: ListView.separated(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 20), itemCount: femijet.length, separatorBuilder: (_, __) => const SizedBox(width: 8), itemBuilder: (_, i) => femijet[i]));
+      child: ListView.separated(scrollDirection: Axis.horizontal, padding: EdgeInsets.symmetric(horizontal: MediaQuery.sizeOf(context).width >= 900 ? 28 : 20), itemCount: femijet.length, separatorBuilder: (_, __) => const SizedBox(width: 8), itemBuilder: (_, i) => femijet[i]));
 }
 
 class Celesi extends StatelessWidget {

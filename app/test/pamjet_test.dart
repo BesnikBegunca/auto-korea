@@ -5,7 +5,6 @@ import 'dart:ui' as ui;
 
 import 'package:autokorea/api.dart';
 import 'package:autokorea/ekranet/admin.dart';
-import 'package:autokorea/ekranet/fatura.dart';
 import 'package:autokorea/ekranet/kerko.dart';
 import 'package:autokorea/ekranet/raporti.dart';
 import 'package:autokorea/ekranet/rezultatet.dart';
@@ -247,16 +246,18 @@ void main() {
     await shot(t, '18-admin-porosite');
   });
   Future<void> fotoFatures(WidgetTester t) async {
-    await t.runAsync(() async {
-      await precacheImage(MemoryImage(File('test/te_dhena/fatura.png').readAsBytesSync()), key.currentContext!);
-      await Future<void>.delayed(const Duration(milliseconds: 500));
-    });
-    for (var i = 0; i < 4; i++) await t.pump(const Duration(milliseconds: 300));
+    for (var i = 0; i < 5; i++) {
+      await t.pump(const Duration(milliseconds: 300));
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    }
+    await t.pump(const Duration(milliseconds: 300));
   }
 
   testWidgets('21 fatura në telefon', (t) async {
     final g = await hap(t, w: const EkraniAdmin(fillo: 2), token: 'x');
     await t.scrollUntilVisible(find.text('Bëj faturën'), 300, scrollable: find.byType(Scrollable).hitTestable().first);
+    await t.ensureVisible(find.text('Bëj faturën'));
+    await t.pumpAndSettle();
     await t.tap(find.text('Bëj faturën'));
     await t.pumpAndSettle();
     await shot(t, '21-fatura-formulari');

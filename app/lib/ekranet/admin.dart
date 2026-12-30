@@ -292,7 +292,7 @@ mixin _Merr<T extends StatefulWidget> on State<T> {
     if (n == 1) return l;
     return [
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        for (var k = 0; k < n; k++) Expanded(child: Padding(padding: EdgeInsets.only(left: k == 0 ? 0 : 14), child: Column(children: [for (var i = k; i < l.length; i += n) l[i]]))),
+        for (var k = 0; k < n; k++) ...[if (k > 0) const SizedBox(width: 14), Expanded(child: Column(children: [for (var i = k; i < l.length; i += n) l[i]]))],
       ])
     ];
   }
@@ -408,7 +408,7 @@ class _CmimetState extends State<_Cmimet> with _Merr {
   @override
   Widget build(BuildContext context) => Column(children: [
         Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            padding: EdgeInsets.fromLTRB(MediaQuery.sizeOf(context).width >= 900 ? 28 : 16, 0, MediaQuery.sizeOf(context).width >= 900 ? 28 : 16, 12),
             child: CupertinoSearchTextField(controller: _q, placeholder: 'Emri, ID ose lidhja e veturës', style: shkrim(), placeholderStyle: shkrim(c: N.hiri), backgroundColor: Colors.white, borderRadius: BorderRadius.circular(16), padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6), onSubmitted: (_) => merr(), onSuffixTap: () {
               _q.clear();
               merr();
