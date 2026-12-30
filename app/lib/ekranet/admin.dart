@@ -591,7 +591,7 @@ class _PorositeState extends State<_Porosite> with _Merr {
         'Fatura',
         (c) => _Formular(const [('cmimi', 'Çmimi deri në Prishtinë, €', TextInputType.number), ('dogana', 'Dogana dhe TVSH, €', TextInputType.number)], {'cmimi': '${p['cmimi'] ?? ''}'}, 'Bëje faturën',
             (t) => g.admin('/porosite/${p['id']}/fatura', trupi: {for (final e in t.entries) if (e.value.replaceAll(RegExp(r'\D'), '').isNotEmpty) e.key: int.parse(e.value.replaceAll(RegExp(r'\D'), ''))}),
-            shenim: '${p['vetura']}, ${p['klienti']}. Lëreni doganën bosh nëse klienti e paguan veç.'));
+            shenim: '${p['vetura']} për ${p['klienti']}\nLëreni doganën bosh nëse klienti e paguan veç.'));
     if (j == null || !mounted) return;
     HapticFeedback.mediumImpact();
     setState(() => _l[i] = j['porosia'] as Harta);

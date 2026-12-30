@@ -267,7 +267,9 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     await fotoFatures(t);
     await shot(t, '22-fatura');
-    expect((g.api as ApiProve).thirrjet.last, ('/admin/porosite/3/fatura', {'cmimi': 13100, 'dogana': 4200}));
+    final (rr, tr) = (g.api as ApiProve).thirrjet.last;
+    expect(rr, '/admin/porosite/3/fatura');
+    expect(tr, {'cmimi': 13100, 'dogana': 4200});
     await t.tap(find.text('Nënshkruan marrësi'));
     await t.pumpAndSettle();
     final b = t.getRect(find.byKey(const ValueKey('nenshkrimi')));
